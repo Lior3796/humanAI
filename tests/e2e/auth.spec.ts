@@ -114,7 +114,18 @@ test("existing user: with a members row, the link lands on the dashboard", async
   expect(error).toBeNull();
   const user = users.users.find((u) => u.email === email);
   expect(user, "user created by the first login").toBeTruthy();
-  const insert = await admin.from("members").insert({ user_id: user!.id });
+  // members needs a workspace (schema from #4).
+  const workspace = await admin
+    .from("workspaces")
+    .insert({ name: "E2E", slug: `e2e-${Date.now()}` })
+    .select("id")
+    .single();
+  expect(workspace.error).toBeNull();
+  const insert = await admin.from("members").insert({
+    workspace_id: workspace.data!.id,
+    user_id: user!.id,
+    display_name: "E2E",
+  });
   expect(insert.error).toBeNull();
 
   await requestLink(page, email);

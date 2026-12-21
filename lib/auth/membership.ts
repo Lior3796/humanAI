@@ -15,7 +15,7 @@ export async function hasMembership(
   try {
     const { data, error } = await supabase
       .from("members")
-      .select("user_id")
+      .select("id")
       .eq("user_id", userId)
       .limit(1);
     if (error) return false;
