@@ -15,6 +15,20 @@
       "when": 1797855312739,
       "tag": "20261221121512_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797875474505,
+      "tag": "20261221175114_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797875485776,
+      "tag": "20261221175125_accept_invitations",
+      "breakpoints": true
     }
   ]
 }
