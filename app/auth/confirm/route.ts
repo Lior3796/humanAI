@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { authErrorKey, type AuthErrorKey } from "@/lib/auth/errors";
+import { acceptInvitations } from "@/lib/auth/invitations";
 import { hasMembership } from "@/lib/auth/membership";
 import { postLoginPath } from "@/lib/auth/paths";
 import { getSupabaseEnv } from "@/lib/supabase/env";
@@ -16,7 +17,8 @@ function toLogin(request: NextRequest, error: AuthErrorKey) {
  * Where the magic link lands. Handles both link styles Supabase sends:
  * - `?code=` (PKCE, the default email template with @supabase/ssr), and
  * - `?token_hash=&type=` (a custom template pointing straight here).
- * Then sends new users to /onboarding and existing ones to the dashboard.
+ * Then accepts any email invitations and sends users without a workspace to
+ * /onboarding, everyone else to the dashboard.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -44,6 +46,8 @@ export async function GET(request: NextRequest) {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return toLogin(request, "link_invalid");
 
+    // Someone invited by email joins those workspaces on sign-in.
+    await acceptInvitations(supabase);
     const member = await hasMembership(supabase, data.user.id);
     return NextResponse.redirect(new URL(postLoginPath(member), request.url));
   } catch (error) {

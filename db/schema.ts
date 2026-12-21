@@ -246,6 +246,56 @@ export const members = pgTable(
   ],
 );
 
+/**
+ * Screen 02: people invited by email who may not have an account yet.
+ * `public.accept_invitations()` (migration `*_accept_invitations.sql`) turns
+ * the signed-in user's open invitations into `members` rows.
+ */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: id(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    /** Stored lower case. */
+    email: text("email").notNull(),
+    role: memberRole("role").notNull().default("member"),
+    invitedBy: uuid("invited_by")
+      .default(sql`auth.uid()`)
+      .references(() => authUsers.id, { onDelete: "set null" }),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("invitations_workspace_email_key").on(t.workspaceId, t.email),
+    index("invitations_email_idx").on(t.email),
+    check("invitations_role_not_owner", sql`${t.role} <> 'owner'`),
+    check("invitations_email_lower", sql`${t.email} = lower(${t.email})`),
+    pgPolicy("invitations: members read", {
+      for: "select",
+      to: authenticatedRole,
+      using: isMember(t.workspaceId),
+    }),
+    pgPolicy("invitations: admins insert", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: isAdmin(t.workspaceId),
+    }),
+    pgPolicy("invitations: admins update", {
+      for: "update",
+      to: authenticatedRole,
+      using: isAdmin(t.workspaceId),
+      withCheck: isAdmin(t.workspaceId),
+    }),
+    pgPolicy("invitations: admins delete", {
+      for: "delete",
+      to: authenticatedRole,
+      using: isAdmin(t.workspaceId),
+    }),
+  ],
+);
+
 export const projects = pgTable(
   "projects",
   {
@@ -588,7 +638,15 @@ export const comments = pgTable(
 
 export const workspacesRelations = relations(workspaces, ({ many }) => ({
   members: many(members),
+  invitations: many(invitations),
   projects: many(projects),
+}));
+
+export const invitationsRelations = relations(invitations, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [invitations.workspaceId],
+    references: [workspaces.id],
+  }),
 }));
 
 export const membersRelations = relations(members, ({ one }) => ({
@@ -688,6 +746,7 @@ export const commentsRelations = relations(comments, ({ one }) => ({
 
 export type Workspace = typeof workspaces.$inferSelect;
 export type Member = typeof members.$inferSelect;
+export type Invitation = typeof invitations.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type Agent = typeof agents.$inferSelect;

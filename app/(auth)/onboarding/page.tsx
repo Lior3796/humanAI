@@ -1,14 +1,9 @@
-// Placeholder outside the app shell until design/screens/02-onboarding.html is built.
+import type { Metadata } from "next";
+import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
+
+export const metadata: Metadata = { title: "יצירת Workspace · HumanAI" };
+
+/** Screen 02 (design/screens/02-onboarding.html): create a workspace, invite the team. */
 export default function OnboardingPage() {
-  return (
-    <main className="flex min-h-dvh flex-col items-start gap-4 p-8">
-      <h1 className="text-h1">מי עובד איתך?</h1>
-      <p className="text-body text-muted">
-        המסך ייבנה לפי{" "}
-        <span className="font-mono text-mono">
-          design/screens/02-onboarding.html
-        </span>
-      </p>
-    </main>
-  );
+  return <OnboardingWizard />;
 }
