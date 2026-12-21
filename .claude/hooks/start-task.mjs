@@ -41,6 +41,15 @@ for await (const chunk of process.stdin) input += chunk;
 
 try {
   const prompt = String(JSON.parse(input || "{}").prompt ?? "");
+  // Ignore harness/agent notifications (e.g. a finished subagent's report):
+  // only a message typed by the user starts a task.
+  if (
+    /<task-notification>|\[SYSTEM NOTIFICATION|<agent-message\b|<cross-session-message\b|^\s*Another Claude session sent a message/.test(
+      prompt,
+    )
+  ) {
+    process.exit(0);
+  }
   const number = (prompt.match(START) ?? prompt.match(START_HE))?.[1];
   if (!number) process.exit(0);
 
