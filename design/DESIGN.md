@@ -62,3 +62,7 @@ These classes in the screen files are the component inventory. Build each once i
 | `.mono` | `Mono` text / cost display | IBM Plex Mono |
 
 Larger shared pieces: `AppShell` (black sidebar on the right + top bar with title, breadcrumb, search, bell, main action), `TaskCard`, `KanbanColumn`, `AgentRunCard` (the black card with progress), `RunLog`, `AgentTreeNode`, `ApprovalItem`, `StatCard`.
+
+## Component screenshots
+
+`design/components/*.png` are cut from the screens (2x). Use them next to the screen HTML when you build a component: button, button-signal, badge, avatar, field, app-shell-sidebar, stat-card, task-card, kanban-column, data-table, agent-run-card, agent-form, run-log, usage-card, subagents-list, agent-tree-node, approval-item.
