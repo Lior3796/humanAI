@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>1. הרשמה והתחברות · HumanAI v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&amp;family=Assistant:wght@400;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Assistant",system-ui,sans-serif;color:#0A0A0A;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#5F5F5C}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #E5E5E3;background:#FFFFFF;color:#0A0A0A;font:500 14px "Assistant",sans-serif;text-decoration:none;cursor:pointer}
+.btn-ink{background:#0A0A0A;color:#FFFFFF;border-color:#0A0A0A}
+.btn-signal{background:#C6F432;color:#0A0A0A;border-color:#C6F432;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;background:#F5F5F4;border:1px solid #E5E5E3;font-size:12px;font-weight:500;color:#0A0A0A;white-space:nowrap}
+.chip-ai{background:#C6F432;border-color:#C6F432;color:#0A0A0A;font-weight:700}
+.chip-ink{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font-size:12px;font-weight:700;flex:none}
+.av-ai{border-radius:6px;background:#C6F432;color:#0A0A0A}
+.card{background:#FFFFFF;border:1px solid #E5E5E3;border-radius:10px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.muted{color:#5F5F5C}
+.field{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid #E5E5E3;border-radius:6px;background:#FFFFFF;font:400 15px "Assistant",sans-serif;color:#0A0A0A}
+.lbl{display:block;font-size:12px;font-weight:500;margin-bottom:6px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:6px;color:#C9C9C6;text-decoration:none;font-size:14px}
+.nav-on{background:#1F1F1F;color:#FFFFFF}
+.th{font-size:12px;font-weight:500;color:#5F5F5C;text-align:right;padding:10px 12px;border-bottom:1px solid #E5E5E3;background:#F5F5F4}
+.td{font-size:14px;padding:12px;border-bottom:1px solid #E5E5E3;text-align:right;vertical-align:middle}
+h1,h2,h3,.disp{font-family:"Frank Ruhl Libre",serif!important;font-weight:900!important;letter-spacing:-0.3px}
+main h1{font-size:34px!important;line-height:40px!important}
+</style>
+</head>
+<body>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 900px">
+<section style="flex: 1 1 520px; background: #0A0A0A; color: #FFFFFF; padding: 56px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 6px; background: #C6F432; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle></svg></span><span style="font-size: 18px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.3px">HumanAI</span></div>
+<div style="display: flex; flex-direction: column; gap: 24px; max-width: 480px">
+<h2 style="margin: 0; font-size: 48px; line-height: 52px; font-weight: 800; letter-spacing: -1px">אנשים וסוכני AI.<br>לוח אחד.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #C9C9C6">כל משימה יכולה לקבל סוכן משלה. הסוכן מפרק, מבצע ומחכה לאישור שלך לפני שהוא סוגר.</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px; background: #161616; border: 1px solid #262626; border-radius: 10px; padding: 12px"><span class="av" style="background: #FFFFFF; color: #0A0A0A">ד</span><span style="flex: 1; font-size: 14px">דנה פתחה משימה: מחקר מתחרים</span></div>
+<div style="display: flex; align-items: center; gap: 12px; background: #161616; border: 1px solid #262626; border-radius: 10px; padding: 12px"><span class="av av-ai">AI</span><span style="flex: 1; font-size: 14px">סוכן מחקר יצר 3 סוכני משנה</span><span class="chip chip-ai">רץ</span></div>
+<div style="display: flex; align-items: center; gap: 12px; background: #161616; border: 1px solid #262626; border-radius: 10px; padding: 12px"><span class="av" style="background: #FFFFFF; color: #0A0A0A">ד</span><span style="flex: 1; font-size: 14px">דנה אישרה את הדוח והמשימה נסגרה</span></div>
+</div></div>
+<div style="font-size: 13px; color: #9A9A97">© HumanAI</div>
+</section>
+<section style="flex: 1 1 480px; display: flex; align-items: center; justify-content: center; padding: 56px 32px; box-sizing: border-box">
+<form style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+<div><h1 style="margin: 0 0 6px; font-size: 28px; line-height: 34px; font-weight: 700">כניסה ל-HumanAI</h1><p class="muted" style="margin: 0; font-size: 15px">אין לך חשבון? <a href="02-onboarding.html">הרשמה</a></p></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<button type="button" class="btn" style="justify-content: center; min-height: 44px">המשך עם Google</button>
+<button type="button" class="btn" style="justify-content: center; min-height: 44px">המשך עם GitHub</button></div>
+<div style="display: flex; align-items: center; gap: 12px" class="muted"><span style="flex: 1; height: 1px; background: #E5E5E3"></span><span style="font-size: 12px">או עם אימייל</span><span style="flex: 1; height: 1px; background: #E5E5E3"></span></div>
+<div><label class="lbl" for="em">אימייל</label><input id="em" class="field" type="email" placeholder="name@company.com" dir="ltr"></div>
+<div><div style="display: flex; justify-content: space-between"><label class="lbl" for="pw">סיסמה</label><a href="#" style="font-size: 12px">שכחתי סיסמה</a></div><input id="pw" class="field" type="password" placeholder="••••••••"></div>
+<a class="btn btn-ink" href="03-dashboard.html" style="justify-content: center; min-height: 44px">כניסה</a>
+</form></section></div>
+</body>
+</html>

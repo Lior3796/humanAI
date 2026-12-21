@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>8. אשף יצירת סוכן · HumanAI v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&amp;family=Assistant:wght@400;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Assistant",system-ui,sans-serif;color:#0A0A0A;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#5F5F5C}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #E5E5E3;background:#FFFFFF;color:#0A0A0A;font:500 14px "Assistant",sans-serif;text-decoration:none;cursor:pointer}
+.btn-ink{background:#0A0A0A;color:#FFFFFF;border-color:#0A0A0A}
+.btn-signal{background:#C6F432;color:#0A0A0A;border-color:#C6F432;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;background:#F5F5F4;border:1px solid #E5E5E3;font-size:12px;font-weight:500;color:#0A0A0A;white-space:nowrap}
+.chip-ai{background:#C6F432;border-color:#C6F432;color:#0A0A0A;font-weight:700}
+.chip-ink{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font-size:12px;font-weight:700;flex:none}
+.av-ai{border-radius:6px;background:#C6F432;color:#0A0A0A}
+.card{background:#FFFFFF;border:1px solid #E5E5E3;border-radius:10px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.muted{color:#5F5F5C}
+.field{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid #E5E5E3;border-radius:6px;background:#FFFFFF;font:400 15px "Assistant",sans-serif;color:#0A0A0A}
+.lbl{display:block;font-size:12px;font-weight:500;margin-bottom:6px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:6px;color:#C9C9C6;text-decoration:none;font-size:14px}
+.nav-on{background:#1F1F1F;color:#FFFFFF}
+.th{font-size:12px;font-weight:500;color:#5F5F5C;text-align:right;padding:10px 12px;border-bottom:1px solid #E5E5E3;background:#F5F5F4}
+.td{font-size:14px;padding:12px;border-bottom:1px solid #E5E5E3;text-align:right;vertical-align:middle}
+h1,h2,h3,.disp{font-family:"Frank Ruhl Libre",serif!important;font-weight:900!important;letter-spacing:-0.3px}
+main h1{font-size:34px!important;line-height:40px!important}
+</style>
+</head>
+<body>
+<div dir="rtl" style="min-height: 900px; background: rgba(10,10,10,.55); display: flex; align-items: flex-start; justify-content: center; padding: 32px 24px; box-sizing: border-box">
+<div class="card" role="dialog" aria-labelledby="ca-t" style="width: 100%; max-width: 980px; border-radius: 14px; box-shadow: 0 24px 64px rgba(0,0,0,.3); display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 12px; padding: 20px 24px; border-bottom: 1px solid #E5E5E3"><span class="av av-ai">AI</span><div style="flex: 1"><h1 id="ca-t" style="margin: 0; font-size: 20px">סוכן חדש למשימה #142</h1><div class="muted" style="font-size: 13px">מחקר מתחרים בשוק · הסוכן יקבל את כל ההקשר של המשימה</div></div><a class="btn" href="07-task-detail.html" aria-label="סגירה" style="padding: 0 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div><span class="lbl">תבנית</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip chip-ink" style="height: 32px">מחקר</span><span class="chip" style="height: 32px">כתיבת תוכן</span><span class="chip" style="height: 32px">קוד</span><span class="chip" style="height: 32px">פירוק משימה</span><span class="chip" style="height: 32px">ריק</span></div></div>
+<div><label class="lbl" for="ins">הנחיות לסוכן</label><textarea id="ins" class="field" style="min-height: 120px; padding: 10px 12px; line-height: 22px; resize: vertical">אתה חוקר שוק. מפה 5 מתחרים: מחיר, קהל יעד, פיצ׳רים ונקודות חולשה. החזר טבלת השוואה והמלצה של עד 5 שורות.</textarea></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div><label class="lbl" for="mdl">מודל (דרך OpenRouter)</label><select id="mdl" class="field"><option>Claude Sonnet</option><option>GPT</option><option>Gemini</option></select></div><div><label class="lbl" for="bud">תקציב לריצה</label><input id="bud" class="field mono" value="$3.00" dir="ltr"></div></div>
+<fieldset style="border: 0; padding: 0; margin: 0"><legend class="lbl">מדיניות אישור</legend><div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<label style="display: flex; gap: 8px; align-items: center"><input type="radio" name="ap">אוטונומי לגמרי</label>
+<label style="display: flex; gap: 8px; align-items: center"><input type="radio" name="ap" checked>אישור לפני סיום המשימה</label>
+<label style="display: flex; gap: 8px; align-items: center"><input type="radio" name="ap">אישור לכל פעולה רגישה</label></div></fieldset>
+<div><label class="lbl" for="dep">עומק סוכני משנה</label><select id="dep" class="field" style="width: 160px"><option>עד 3 רמות</option></select></div>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span class="lbl" style="margin: 0">כלים מותרים</span><span class="muted" style="font-size: 12px">9 מתוך 10</span></div><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">create_subtask</span><span class="muted" style="flex: 1; font-size: 13px">יצירת תתי משימות</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">update_task</span><span class="muted" style="flex: 1; font-size: 13px">עדכון סטטוס המשימה</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">post_comment</span><span class="muted" style="flex: 1; font-size: 13px">כתיבת תגובות</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">save_artifact</span><span class="muted" style="flex: 1; font-size: 13px">שמירת תוצרים</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">spawn_agent</span><span class="muted" style="flex: 1; font-size: 13px">יצירת סוכני משנה</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">request_approval</span><span class="muted" style="flex: 1; font-size: 13px">בקשת אישור</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">ask_human</span><span class="muted" style="flex: 1; font-size: 13px">שאלה לאדם</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">search_docs</span><span class="muted" style="flex: 1; font-size: 13px">חיפוש במסמכי הפרויקט</span><span class="chip" style="height: 20px">חיצוני</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" checked><span class="mono" style="font-size: 12px; direction: ltr">web_search</span><span class="muted" style="flex: 1; font-size: 13px">חיפוש באינטרנט</span><span class="chip" style="height: 20px">חיצוני</span></label><label style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E5E5E3; border-radius: 6px; font-size: 14px"><input type="checkbox" ><span class="mono" style="font-size: 12px; direction: ltr">mcp_call</span><span class="muted" style="flex: 1; font-size: 13px">GitHub / Slack / Drive</span><span class="chip" style="height: 20px">חיצוני</span></label></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid #E5E5E3; flex-wrap: wrap"><span class="muted" style="font-size: 13px">הסוכן ירוץ עם ההרשאות שלך, ולא יותר.</span><div style="display: flex; gap: 10px"><a class="btn" href="07-task-detail.html">ביטול</a><a class="btn btn-signal" href="09-agent-run.html"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"></path></svg>צור והפעל סוכן</a></div></div>
+</div></div>
+</body>
+</html>

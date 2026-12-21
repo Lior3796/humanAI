@@ -1,0 +1,42 @@
+/* HumanAI v3 design tokens. Generated from design/tokens.json. Do not edit by hand. */
+:root{
+  --ground: #ffffff;
+  --surface: #f5f5f4;
+  --surface-raised: #ffffff;
+  --line: #e5e5e3;
+  --ink: #0a0a0a;
+  --muted: #5f5f5c;
+  --chrome: #0a0a0a;
+  --chrome-ink: #ffffff;
+  --chrome-muted: #9a9a97;
+  --signal: #C6F432;
+  --on-signal: #0a0a0a;
+  --danger: #b42318;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --font-display: "Frank Ruhl Libre", "Times New Roman", serif;
+  --font-sans: "Assistant", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="dark"]{
+  --ground: #0a0a0a;
+  --surface: #141414;
+  --surface-raised: #1c1c1c;
+  --line: #2a2a2a;
+  --ink: #f5f5f4;
+  --muted: #a3a3a0;
+  --chrome: #000000;
+  --chrome-ink: #ffffff;
+  --chrome-muted: #9a9a97;
+  --signal: #C6F432;
+  --on-signal: #0a0a0a;
+  --danger: #ff8a80;
+}
