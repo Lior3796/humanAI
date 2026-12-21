@@ -13,7 +13,7 @@ jobs:
   done:
     runs-on: ubuntu-latest
     steps:
-      - name: Move issue to "status: done"
+      - name: 'Move issue to "status: done"'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
