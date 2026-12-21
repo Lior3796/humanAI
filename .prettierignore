@@ -6,4 +6,7 @@ design
 AGENTS.md
 .claude
 CLAUDE.md
+.local-supabase
+test-results
+playwright-report
 supabase/migrations/meta
