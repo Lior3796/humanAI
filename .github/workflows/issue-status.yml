@@ -1,0 +1,29 @@
+name: Issue status
+
+# When an issue is closed, swap its status label to "status: done".
+# Issue events run this workflow from the default branch only.
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  done:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Move issue to "status: done"'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: |
+          args=(--add-label "status: done")
+          while IFS= read -r label; do
+            if [[ "$label" == "status: "* && "$label" != "status: done" ]]; then
+              args+=(--remove-label "$label")
+            fi
+          done < <(jq -r '.[]' <<< "$LABELS")
+          gh issue edit "$NUMBER" --repo "$REPO" "${args[@]}"

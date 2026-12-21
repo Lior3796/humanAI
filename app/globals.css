@@ -1,0 +1,113 @@
+/*
+ * HumanAI global styles.
+ * Every colour, font, radius and spacing value comes from design/tokens.css
+ * (generated from design/tokens.json). Do not add raw values here.
+ */
+@layer tokens;
+
+@import "../design/tokens.css" layer(tokens);
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Dark theme is opt-in through <html data-theme="dark">, matching tokens.css. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline reference {
+  /* Only token colours exist: Tailwind's default palette is removed. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
+
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-chrome: var(--chrome);
+  --color-chrome-ink: var(--chrome-ink);
+  --color-chrome-muted: var(--chrome-muted);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-danger: var(--danger);
+
+  /*
+   * shadcn/ui semantic names, pointed at the tokens so generated components
+   * render in the design's palette. `muted` is the design's secondary text
+   * colour, so shadcn's `bg-muted` must be changed to `bg-surface` when a
+   * component is added.
+   */
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface-raised);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--ground);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--surface);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--ink);
+
+  /* Fonts: the token stacks. layout.tsx puts the next/font faces in front. */
+  --font-*: initial;
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-display);
+
+  /* Type scale from tokens.json (type.groups). */
+  --text-display: 48px;
+  --text-display--line-height: 52px;
+  --text-display--font-weight: 900;
+  --text-h1: 34px;
+  --text-h1--line-height: 40px;
+  --text-h1--font-weight: 900;
+  --text-h2: 20px;
+  --text-h2--line-height: 28px;
+  --text-h2--font-weight: 700;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --text-label--font-weight: 500;
+  --text-mono: 13px;
+  --text-mono--line-height: 20px;
+
+  /* Radius: only the token steps (rounded-sm/md/lg/pill). */
+  --radius-*: initial;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+
+  /* Spacing unit is --space-1 (4px): p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32. */
+  --spacing: var(--space-1);
+}
+
+@layer base {
+  * {
+    @apply border-line outline-ink/50;
+  }
+  html {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+  body {
+    @apply text-body;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}
