@@ -1,4 +1,6 @@
+import { LogOut } from "lucide-react";
 import Link from "next/link";
+import { signOut } from "@/app/auth/actions";
 import type { ActiveAgent } from "./placeholder-data";
 
 /** Bottom of the sidebar: agents running now, then the signed-in user. */
@@ -48,6 +50,16 @@ export function ActiveAgents({
         >
           {user.name}
         </Link>
+        <form action={signOut} className="ms-auto">
+          <button
+            type="submit"
+            aria-label="יציאה"
+            title="יציאה"
+            className="inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-chrome-muted hover:text-chrome-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-ink"
+          >
+            <LogOut aria-hidden size={16} strokeWidth={1.5} />
+          </button>
+        </form>
       </div>
     </div>
   );

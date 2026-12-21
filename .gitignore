@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
 
 # next.js
 /.next/
@@ -32,6 +34,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +45,6 @@ next-env.d.ts
 
 # claude code agent worktrees
 /.claude/worktrees/
+
+# per-worktree local Supabase stack used for auth development (never committed)
+/.local-supabase/
