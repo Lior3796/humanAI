@@ -1,29 +1,41 @@
-import { Plus } from "lucide-react";
-import Link from "next/link";
 import {
-  DEMO_TASK_NUMBER,
-  DEMO_USER,
-  DEMO_WORKSPACE,
-} from "@/components/app-shell/placeholder-data";
-import { ScreenPlaceholder } from "@/components/app-shell/screen-placeholder";
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import { io } from "next/cache";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import {
+  DashboardSkeleton,
+  DashboardView,
+} from "@/components/dashboard/dashboard-view";
+import { loadDashboardForCurrentUser } from "@/lib/dashboard/load";
+import { dashboardQueryKey } from "@/lib/dashboard/query";
 
-// Placeholder until the dashboard (design/screens/03-dashboard.html) is built.
+// Screen 03 (design/screens/03-dashboard.html). The data is read on the server
+// and handed to TanStack Query, which refetches it from /api/dashboard.
 export default function DashboardPage() {
   return (
-    <ScreenPlaceholder
-      breadcrumb={`${DEMO_WORKSPACE} / דשבורד`}
-      title={`בוקר טוב, ${DEMO_USER.name}`}
-      screen="03-dashboard"
-      actions={
-        // Switch to components/ui Button (primary) once #2 lands.
-        <Link
-          href={`/tasks/${DEMO_TASK_NUMBER}`}
-          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-ink bg-ink px-4 text-body font-medium text-ground focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <Plus aria-hidden size={16} strokeWidth={1.5} />
-          משימה חדשה
-        </Link>
-      }
-    />
+    <Suspense fallback={<DashboardSkeleton />}>
+      <PrefetchedDashboard />
+    </Suspense>
+  );
+}
+
+async function PrefetchedDashboard() {
+  // Per-request data (session, clock): render at request time.
+  await io();
+  const result = await loadDashboardForCurrentUser();
+  if (result.status === "signed_out") redirect("/login");
+  if (result.status === "no_workspace") redirect("/onboarding");
+
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(dashboardQueryKey, result.data);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <DashboardView />
+    </HydrationBoundary>
   );
 }
