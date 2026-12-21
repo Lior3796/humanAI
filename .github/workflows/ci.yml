@@ -21,3 +21,24 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  # Applies the migrations to a clean local Supabase database, then checks
+  # row level security and the seeded board (tests/db).
+  db:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,storage-api,supavisor
+      - run: pnpm supabase db reset
+      - run: pnpm test:db
+      - run: pnpm db:board
+      - if: always()
+        run: pnpm supabase stop --no-backup
