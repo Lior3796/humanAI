@@ -123,101 +123,24 @@ export async function loadApprovals(
   };
 }
 
-export type Decision = "approved" | "rejected";
-
-export type DecideResult =
-  | {
-      status: "ok";
-      approval: ApprovalItemData;
-      /** The run the decision belongs to; the agent engine resumes or stops it. */
-      runId: string | null;
-    }
-  | { status: "no_workspace" | "forbidden" | "not_found" | "already_decided" };
-
-/**
- * Records a human decision on a pending approval and applies it to the task,
- * agent and run, so the board and the run view agree right away:
- *
- * - approved, `complete_task`: task done, agent done, run succeeded.
- * - approved, any other kind: agent and run back to running (the run resumes).
- * - rejected: agent and run stopped.
- * - Otherwise a task in "awaiting approval" goes back to "in progress".
- *
- * The agent engine (#13) picks the decision up from the returned `runId`
- * (see `lib/approvals/decide.ts`).
- */
-export async function decideApproval(
+/** The user's role in their first workspace, or null without one. */
+export async function membershipOf(
   sql: Sql,
   userId: string,
-  approvalId: string,
-  decision: Decision,
-  note: string | null,
-): Promise<DecideResult> {
+): Promise<{ workspaceId: string; role: string } | null> {
   const me = await firstMembership(sql, userId);
-  if (!me) return { status: "no_workspace" };
-  if (me.role === "viewer") return { status: "forbidden" };
-
-  const [current] = await sql<
-    {
-      kind: Approval["kind"];
-      status: Approval["status"];
-      taskId: string;
-      agentId: string;
-      runId: string | null;
-    }[]
-  >`
-    select kind, status, task_id as "taskId", agent_id as "agentId", run_id as "runId"
-    from public.approvals
-    where id = ${approvalId} and workspace_id = ${me.workspaceId}
-    for update
-  `;
-  if (!current) return { status: "not_found" };
-  if (current.status !== "pending") return { status: "already_decided" };
-
-  await sql`
-    update public.approvals
-    set status = ${decision}, decided_by = ${userId}, decided_at = now(), note = ${note}
-    where id = ${approvalId}
-  `;
-
-  const closesTask = current.kind === "complete_task";
-  if (decision === "approved") {
-    await sql`
-      update public.agents
-      set status = ${closesTask ? "done" : "running"}
-      where id = ${current.agentId}
-    `;
-    if (current.runId) {
-      await sql`
-        update public.agent_runs
-        set status = ${closesTask ? "succeeded" : "running"},
-            finished_at = ${closesTask ? sql`now()` : sql`finished_at`}
-        where id = ${current.runId}
-      `;
-    }
-  } else {
-    await sql`update public.agents set status = 'stopped' where id = ${current.agentId}`;
-    if (current.runId) {
-      await sql`
-        update public.agent_runs set status = 'stopped', finished_at = now()
-        where id = ${current.runId}
-      `;
-    }
-  }
-
-  if (decision === "approved" && closesTask) {
-    await sql`
-      update public.tasks set status = 'done', updated_at = now()
-      where id = ${current.taskId}
-    `;
-  } else {
-    // The task no longer waits for anyone: the agent resumes, or a person takes over.
-    await sql`
-      update public.tasks set status = 'in_progress', updated_at = now()
-      where id = ${current.taskId} and status = 'awaiting_approval'
-    `;
-  }
-
-  const [approval] = await items(sql, me.workspaceId, { id: approvalId });
-  return { status: "ok", approval: approval!, runId: current.runId };
+  return me ? { workspaceId: me.workspaceId, role: me.role } : null;
 }
+
+/** One approval as the queue shows it, or undefined. */
+export async function loadApprovalItem(
+  sql: Sql,
+  workspaceId: string,
+  approvalId: string,
+): Promise<ApprovalItemData | undefined> {
+  const [item] = await items(sql, workspaceId, { id: approvalId });
+  return item;
+}
+
+/** A person's decision on a pending approval. */
+export type Decision = Exclude<Approval["status"], "pending">;

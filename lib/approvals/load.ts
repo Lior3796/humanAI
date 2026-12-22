@@ -1,12 +1,11 @@
 import "server-only";
 import {
-  decideApproval,
   loadApprovals,
   type ApprovalItemData,
   type ApprovalsData,
 } from "@/db/approvals";
+import { decideApproval } from "@/lib/agents/service";
 import { asUser, currentUserId } from "@/lib/db/as-user";
-import { notifyRunOfDecision } from "./decide";
 import { normalizeNote, parseDecision } from "./format";
 
 export type ApprovalsResult =
@@ -34,7 +33,10 @@ export type DecideForUserResult =
         | "already_decided";
     };
 
-/** Approves or rejects one approval as the signed-in user, under RLS. */
+/**
+ * Approves or rejects one approval as the signed-in user, through the agent
+ * engine (`lib/agents/service.ts`), which also resumes or stops the run.
+ */
 export async function decideForCurrentUser(
   approvalId: string,
   body: { decision?: unknown; note?: unknown } | null,
@@ -46,16 +48,12 @@ export async function decideForCurrentUser(
   const userId = await currentUserId();
   if (!userId) return { status: "signed_out" };
 
-  const result = await asUser(userId, (tx) =>
-    decideApproval(tx, userId, approvalId, decision, normalizeNote(body?.note)),
+  const result = await decideApproval(
+    userId,
+    approvalId,
+    decision,
+    normalizeNote(body?.note),
   );
   if (result.status !== "ok") return result;
-
-  await notifyRunOfDecision({
-    approvalId,
-    runId: result.runId,
-    decision,
-    note: result.approval.note,
-  });
   return { status: "ok", approval: result.approval };
 }

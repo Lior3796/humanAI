@@ -8,7 +8,9 @@
 import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { decideApproval, loadApprovals } from "@/db/approvals";
+import { loadApprovals } from "@/db/approvals";
+import { decideApprovalTx } from "@/lib/agents/decide";
+import type { Decision } from "@/lib/agents/runs";
 
 const url = process.env.DATABASE_URL;
 
@@ -21,6 +23,24 @@ const USERS = {
 
 type Tx = postgres.TransactionSql;
 const ROLLBACK = Symbol("rollback");
+
+/** The one decision path (`lib/agents/decide.ts`), as the API calls it. */
+const decideApproval = (
+  tx: Tx,
+  userId: string,
+  approvalId: string,
+  decision: Decision,
+  note: string | null,
+) => decideApprovalTx(tx, { userId, approvalId, decision, note });
+
+/** The run log lines of the run an approval paused. */
+const runLog = (tx: Tx, approvalId: string) =>
+  tx<{ content: string }[]>`
+    select s.content from public.run_steps s
+    join public.approvals p on p.run_id = s.run_id
+    where p.id = ${approvalId} order by s.seq`.then((rows) =>
+    rows.map((r) => r.content),
+  );
 
 describe.skipIf(!url)("approvals data", () => {
   const sql = postgres(url ?? "", { prepare: false, onnotice: () => {} });
@@ -133,6 +153,9 @@ describe.skipIf(!url)("approvals data", () => {
         run: "succeeded",
         runFinished: true,
       });
+      expect((await runLog(tx, id)).at(-1)).toBe(
+        "המשימה אושרה והושלמה. הערה: מעולה",
+      );
       const d = await loadApprovals(tx, USERS.lior);
       expect(d?.pending.map((a) => a.taskNumber)).toEqual([142, 156]);
       expect(d?.approvedToday[0]?.taskNumber).toBe(147);
@@ -149,6 +172,26 @@ describe.skipIf(!url)("approvals data", () => {
         run: "running",
         runFinished: false,
       });
+      expect((await runLog(tx, id)).at(-1)).toBe(
+        "אושר: מבקש לפתוח PR ב-GitHub (כלי חיצוני).",
+      );
+      // The decision is in the model's conversation, for when the run continues.
+      const [run] = await tx<{ messages: { content: string }[] }[]>`
+        select r.messages from public.agent_runs r
+        join public.approvals p on p.run_id = r.id where p.id = ${id}`;
+      expect(run!.messages.at(-1)!.content).toContain("Approved:");
+    });
+  });
+
+  it("a decision already applied is not applied twice", async () => {
+    await as(USERS.lior, async (tx) => {
+      const { applyApprovalDecision } = await import("@/lib/agents/engine");
+      const id = await pendingOn(tx, 156);
+      await decideApproval(tx, USERS.lior, id, "approved", null);
+      const before = await runLog(tx, id);
+      // What the waiting Inngest function does when the event arrives.
+      expect(await applyApprovalDecision(tx, id)).toEqual({ resume: true });
+      expect(await runLog(tx, id)).toEqual(before);
     });
   });
 
@@ -172,6 +215,10 @@ describe.skipIf(!url)("approvals data", () => {
         run: "stopped",
         runFinished: true,
       });
+      expect((await runLog(tx, id)).at(-1)).toBe(
+        "נדחה: מבקש לסמן את המשימה כהושלמה. הערה: תקצר את הכותרת הריצה נעצרה.",
+      );
+      if (result.status === "ok") expect(result.runStopped).toBe(true);
       const d = await loadApprovals(tx, USERS.lior);
       expect(d?.rejected.map((a) => a.taskNumber)).toEqual([147]);
     });
