@@ -1,6 +1,6 @@
 {
   "id": "55973cab-4e45-414d-876d-cf5d912cfef0",
-  "prevId": "40c69c0a-f8db-44eb-af4e-bccede16d532",
+  "prevId": "e14a9f3c-25a6-4b3f-a88c-a1389745815d",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -119,9 +119,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "agent_runs_agent_id_idx": {
           "name": "agent_runs_agent_id_idx",
@@ -134,102 +134,70 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "agent_runs_workspace_id_workspaces_id_fk": {
           "name": "agent_runs_workspace_id_workspaces_id_fk",
           "tableFrom": "agent_runs",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "agent_runs_created_by_users_id_fk": {
           "name": "agent_runs_created_by_users_id_fk",
           "tableFrom": "agent_runs",
-          "columnsFrom": [
-            "created_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "agent_runs_task_fk": {
           "name": "agent_runs_task_fk",
           "tableFrom": "agent_runs",
-          "columnsFrom": [
-            "task_id",
-            "workspace_id"
-          ],
           "tableTo": "tasks",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["task_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "agent_runs_agent_fk": {
           "name": "agent_runs_agent_fk",
           "tableFrom": "agent_runs",
-          "columnsFrom": [
-            "agent_id",
-            "workspace_id"
-          ],
           "tableTo": "agents",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["agent_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "agent_runs_parent_run_fk": {
           "name": "agent_runs_parent_run_fk",
           "tableFrom": "agent_runs",
-          "columnsFrom": [
-            "parent_run_id",
-            "workspace_id"
-          ],
           "tableTo": "agent_runs",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["parent_run_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "agent_runs_id_workspace_key": {
           "name": "agent_runs_id_workspace_key",
-          "columns": [
-            "id",
-            "workspace_id"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "workspace_id"]
         },
         "agent_runs_agent_number_key": {
           "name": "agent_runs_agent_number_key",
-          "columns": [
-            "agent_id",
-            "run_number"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["agent_id", "run_number"]
         }
       },
       "policies": {
@@ -237,27 +205,21 @@
           "name": "agent_runs: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"agent_runs\".\"workspace_id\")"
         },
         "agent_runs: editors insert": {
           "name": "agent_runs: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"agent_runs\".\"workspace_id\")"
         },
         "agent_runs: editors update": {
           "name": "agent_runs: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"agent_runs\".\"workspace_id\")",
           "withCheck": "private.can_write(\"agent_runs\".\"workspace_id\")"
         },
@@ -265,9 +227,7 @@
           "name": "agent_runs: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"agent_runs\".\"workspace_id\")"
         }
       },
@@ -399,9 +359,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "agents_parent_agent_id_idx": {
           "name": "agents_parent_agent_id_idx",
@@ -414,79 +374,56 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "agents_workspace_id_workspaces_id_fk": {
           "name": "agents_workspace_id_workspaces_id_fk",
           "tableFrom": "agents",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "agents_created_by_users_id_fk": {
           "name": "agents_created_by_users_id_fk",
           "tableFrom": "agents",
-          "columnsFrom": [
-            "created_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "agents_task_fk": {
           "name": "agents_task_fk",
           "tableFrom": "agents",
-          "columnsFrom": [
-            "task_id",
-            "workspace_id"
-          ],
           "tableTo": "tasks",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["task_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "agents_parent_agent_fk": {
           "name": "agents_parent_agent_fk",
           "tableFrom": "agents",
-          "columnsFrom": [
-            "parent_agent_id",
-            "workspace_id"
-          ],
           "tableTo": "agents",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["parent_agent_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "agents_id_workspace_key": {
           "name": "agents_id_workspace_key",
-          "columns": [
-            "id",
-            "workspace_id"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {
@@ -494,27 +431,21 @@
           "name": "agents: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"agents\".\"workspace_id\")"
         },
         "agents: editors insert": {
           "name": "agents: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"agents\".\"workspace_id\")"
         },
         "agents: editors update": {
           "name": "agents: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"agents\".\"workspace_id\")",
           "withCheck": "private.can_write(\"agents\".\"workspace_id\")"
         },
@@ -522,9 +453,7 @@
           "name": "agents: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"agents\".\"workspace_id\")"
         }
       },
@@ -649,9 +578,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "approvals_task_id_idx": {
           "name": "approvals_task_id_idx",
@@ -664,83 +593,57 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "approvals_workspace_id_workspaces_id_fk": {
           "name": "approvals_workspace_id_workspaces_id_fk",
           "tableFrom": "approvals",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "approvals_decided_by_users_id_fk": {
           "name": "approvals_decided_by_users_id_fk",
           "tableFrom": "approvals",
-          "columnsFrom": [
-            "decided_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["decided_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "approvals_task_fk": {
           "name": "approvals_task_fk",
           "tableFrom": "approvals",
-          "columnsFrom": [
-            "task_id",
-            "workspace_id"
-          ],
           "tableTo": "tasks",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["task_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "approvals_agent_fk": {
           "name": "approvals_agent_fk",
           "tableFrom": "approvals",
-          "columnsFrom": [
-            "agent_id",
-            "workspace_id"
-          ],
           "tableTo": "agents",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["agent_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "approvals_run_fk": {
           "name": "approvals_run_fk",
           "tableFrom": "approvals",
-          "columnsFrom": [
-            "run_id",
-            "workspace_id"
-          ],
           "tableTo": "agent_runs",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["run_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -750,27 +653,21 @@
           "name": "approvals: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"approvals\".\"workspace_id\")"
         },
         "approvals: editors insert": {
           "name": "approvals: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"approvals\".\"workspace_id\")"
         },
         "approvals: editors update": {
           "name": "approvals: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"approvals\".\"workspace_id\")",
           "withCheck": "private.can_write(\"approvals\".\"workspace_id\")"
         },
@@ -778,9 +675,7 @@
           "name": "approvals: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"approvals\".\"workspace_id\")"
         }
       },
@@ -872,68 +767,48 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "artifacts_workspace_id_workspaces_id_fk": {
           "name": "artifacts_workspace_id_workspaces_id_fk",
           "tableFrom": "artifacts",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "artifacts_created_by_users_id_fk": {
           "name": "artifacts_created_by_users_id_fk",
           "tableFrom": "artifacts",
-          "columnsFrom": [
-            "created_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "artifacts_task_fk": {
           "name": "artifacts_task_fk",
           "tableFrom": "artifacts",
-          "columnsFrom": [
-            "task_id",
-            "workspace_id"
-          ],
           "tableTo": "tasks",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["task_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "artifacts_run_fk": {
           "name": "artifacts_run_fk",
           "tableFrom": "artifacts",
-          "columnsFrom": [
-            "run_id",
-            "workspace_id"
-          ],
           "tableTo": "agent_runs",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["run_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -943,27 +818,21 @@
           "name": "artifacts: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"artifacts\".\"workspace_id\")"
         },
         "artifacts: editors insert": {
           "name": "artifacts: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"artifacts\".\"workspace_id\")"
         },
         "artifacts: editors update": {
           "name": "artifacts: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"artifacts\".\"workspace_id\")",
           "withCheck": "private.can_write(\"artifacts\".\"workspace_id\")"
         },
@@ -971,9 +840,7 @@
           "name": "artifacts: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"artifacts\".\"workspace_id\")"
         }
       },
@@ -1041,68 +908,48 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "comments_workspace_id_workspaces_id_fk": {
           "name": "comments_workspace_id_workspaces_id_fk",
           "tableFrom": "comments",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "comments_author_user_id_users_id_fk": {
           "name": "comments_author_user_id_users_id_fk",
           "tableFrom": "comments",
-          "columnsFrom": [
-            "author_user_id"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["author_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "comments_task_fk": {
           "name": "comments_task_fk",
           "tableFrom": "comments",
-          "columnsFrom": [
-            "task_id",
-            "workspace_id"
-          ],
           "tableTo": "tasks",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["task_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "comments_author_agent_fk": {
           "name": "comments_author_agent_fk",
           "tableFrom": "comments",
-          "columnsFrom": [
-            "author_agent_id",
-            "workspace_id"
-          ],
           "tableTo": "agents",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["author_agent_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1112,27 +959,21 @@
           "name": "comments: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"comments\".\"workspace_id\")"
         },
         "comments: editors insert": {
           "name": "comments: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"comments\".\"workspace_id\")"
         },
         "comments: editors update": {
           "name": "comments: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"comments\".\"workspace_id\")",
           "withCheck": "private.can_write(\"comments\".\"workspace_id\")"
         },
@@ -1140,9 +981,7 @@
           "name": "comments: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"comments\".\"workspace_id\")"
         }
       },
@@ -1150,166 +989,6 @@
         "comments_single_author": {
           "name": "comments_single_author",
           "value": "\"comments\".\"author_user_id\" is null or \"comments\".\"author_agent_id\" is null"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.invitations": {
-      "name": "invitations",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "role": {
-          "name": "role",
-          "type": "member_role",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'member'"
-        },
-        "invited_by": {
-          "name": "invited_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "auth.uid()"
-        },
-        "accepted_at": {
-          "name": "accepted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "invitations_email_idx": {
-          "name": "invitations_email_idx",
-          "columns": [
-            {
-              "expression": "email",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "with": {},
-          "method": "btree",
-          "concurrently": false
-        }
-      },
-      "foreignKeys": {
-        "invitations_workspace_id_workspaces_id_fk": {
-          "name": "invitations_workspace_id_workspaces_id_fk",
-          "tableFrom": "invitations",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
-        },
-        "invitations_invited_by_users_id_fk": {
-          "name": "invitations_invited_by_users_id_fk",
-          "tableFrom": "invitations",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "tableTo": "users",
-          "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "invitations_workspace_email_key": {
-          "name": "invitations_workspace_email_key",
-          "columns": [
-            "workspace_id",
-            "email"
-          ],
-          "nullsNotDistinct": false
-        }
-      },
-      "policies": {
-        "invitations: members read": {
-          "name": "invitations: members read",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
-          "using": "private.is_workspace_member(\"invitations\".\"workspace_id\")"
-        },
-        "invitations: admins insert": {
-          "name": "invitations: admins insert",
-          "as": "PERMISSIVE",
-          "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
-          "withCheck": "private.is_workspace_admin(\"invitations\".\"workspace_id\")"
-        },
-        "invitations: admins update": {
-          "name": "invitations: admins update",
-          "as": "PERMISSIVE",
-          "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
-          "using": "private.is_workspace_admin(\"invitations\".\"workspace_id\")",
-          "withCheck": "private.is_workspace_admin(\"invitations\".\"workspace_id\")"
-        },
-        "invitations: admins delete": {
-          "name": "invitations: admins delete",
-          "as": "PERMISSIVE",
-          "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
-          "using": "private.is_workspace_admin(\"invitations\".\"workspace_id\")"
-        }
-      },
-      "checkConstraints": {
-        "invitations_role_not_owner": {
-          "name": "invitations_role_not_owner",
-          "value": "\"invitations\".\"role\" <> 'owner'"
-        },
-        "invitations_email_lower": {
-          "name": "invitations_email_lower",
-          "value": "\"invitations\".\"email\" = lower(\"invitations\".\"email\")"
         }
       },
       "isRLSEnabled": false
@@ -1371,49 +1050,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "members_workspace_id_workspaces_id_fk": {
           "name": "members_workspace_id_workspaces_id_fk",
           "tableFrom": "members",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "members_user_id_users_id_fk": {
           "name": "members_user_id_users_id_fk",
           "tableFrom": "members",
-          "columnsFrom": [
-            "user_id"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "members_workspace_user_key": {
           "name": "members_workspace_user_key",
-          "columns": [
-            "workspace_id",
-            "user_id"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["workspace_id", "user_id"]
         }
       },
       "policies": {
@@ -1421,27 +1089,21 @@
           "name": "members: read own rows and co-members",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "\"members\".\"user_id\" = (select auth.uid()) or private.is_workspace_member(\"members\".\"workspace_id\")"
         },
         "members: admins add, creator adds first owner": {
           "name": "members: admins add, creator adds first owner",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.is_workspace_admin(\"members\".\"workspace_id\") or (\"members\".\"user_id\" = (select auth.uid()) and \"members\".\"role\" = 'owner' and private.can_bootstrap_workspace(\"members\".\"workspace_id\"))"
         },
         "members: admins update": {
           "name": "members: admins update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_admin(\"members\".\"workspace_id\")",
           "withCheck": "private.is_workspace_admin(\"members\".\"workspace_id\")"
         },
@@ -1449,9 +1111,7 @@
           "name": "members: admins remove, users leave",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_admin(\"members\".\"workspace_id\") or \"members\".\"user_id\" = (select auth.uid())"
         }
       },
@@ -1513,49 +1173,38 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "projects_workspace_id_workspaces_id_fk": {
           "name": "projects_workspace_id_workspaces_id_fk",
           "tableFrom": "projects",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "projects_created_by_users_id_fk": {
           "name": "projects_created_by_users_id_fk",
           "tableFrom": "projects",
-          "columnsFrom": [
-            "created_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "projects_id_workspace_key": {
           "name": "projects_id_workspace_key",
-          "columns": [
-            "id",
-            "workspace_id"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {
@@ -1563,27 +1212,21 @@
           "name": "projects: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"projects\".\"workspace_id\")"
         },
         "projects: editors insert": {
           "name": "projects: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"projects\".\"workspace_id\")"
         },
         "projects: editors update": {
           "name": "projects: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"projects\".\"workspace_id\")",
           "withCheck": "private.can_write(\"projects\".\"workspace_id\")"
         },
@@ -1591,9 +1234,7 @@
           "name": "projects: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"projects\".\"workspace_id\")"
         }
       },
@@ -1674,41 +1315,28 @@
         "run_steps_workspace_id_workspaces_id_fk": {
           "name": "run_steps_workspace_id_workspaces_id_fk",
           "tableFrom": "run_steps",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "run_steps_run_fk": {
           "name": "run_steps_run_fk",
           "tableFrom": "run_steps",
-          "columnsFrom": [
-            "run_id",
-            "workspace_id"
-          ],
           "tableTo": "agent_runs",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["run_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "run_steps_run_seq_key": {
           "name": "run_steps_run_seq_key",
-          "columns": [
-            "run_id",
-            "seq"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["run_id", "seq"]
         }
       },
       "policies": {
@@ -1716,27 +1344,21 @@
           "name": "run_steps: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"run_steps\".\"workspace_id\")"
         },
         "run_steps: editors insert": {
           "name": "run_steps: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"run_steps\".\"workspace_id\")"
         },
         "run_steps: editors update": {
           "name": "run_steps: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"run_steps\".\"workspace_id\")",
           "withCheck": "private.can_write(\"run_steps\".\"workspace_id\")"
         },
@@ -1744,9 +1366,7 @@
           "name": "run_steps: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"run_steps\".\"workspace_id\")"
         }
       },
@@ -1886,9 +1506,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "tasks_parent_task_id_idx": {
           "name": "tasks_parent_task_id_idx",
@@ -1901,114 +1521,80 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "tasks_workspace_id_workspaces_id_fk": {
           "name": "tasks_workspace_id_workspaces_id_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "workspace_id"
-          ],
           "tableTo": "workspaces",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "tasks_assignee_user_id_users_id_fk": {
           "name": "tasks_assignee_user_id_users_id_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "assignee_user_id"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["assignee_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "tasks_assignee_agent_id_agents_id_fk": {
           "name": "tasks_assignee_agent_id_agents_id_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "assignee_agent_id"
-          ],
           "tableTo": "agents",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["assignee_agent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "tasks_created_by_users_id_fk": {
           "name": "tasks_created_by_users_id_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "created_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "tasks_project_fk": {
           "name": "tasks_project_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "project_id",
-            "workspace_id"
-          ],
           "tableTo": "projects",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["project_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "tasks_parent_task_fk": {
           "name": "tasks_parent_task_fk",
           "tableFrom": "tasks",
-          "columnsFrom": [
-            "parent_task_id",
-            "workspace_id"
-          ],
           "tableTo": "tasks",
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "columnsFrom": ["parent_task_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "tasks_id_workspace_key": {
           "name": "tasks_id_workspace_key",
-          "columns": [
-            "id",
-            "workspace_id"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["id", "workspace_id"]
         },
         "tasks_workspace_number_key": {
           "name": "tasks_workspace_number_key",
-          "columns": [
-            "workspace_id",
-            "number"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["workspace_id", "number"]
         }
       },
       "policies": {
@@ -2016,27 +1602,21 @@
           "name": "tasks: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"tasks\".\"workspace_id\")"
         },
         "tasks: editors insert": {
           "name": "tasks: editors insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "private.can_write(\"tasks\".\"workspace_id\")"
         },
         "tasks: editors update": {
           "name": "tasks: editors update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"tasks\".\"workspace_id\")",
           "withCheck": "private.can_write(\"tasks\".\"workspace_id\")"
         },
@@ -2044,9 +1624,7 @@
           "name": "tasks: editors delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.can_write(\"tasks\".\"workspace_id\")"
         }
       },
@@ -2122,26 +1700,20 @@
         "workspaces_created_by_users_id_fk": {
           "name": "workspaces_created_by_users_id_fk",
           "tableFrom": "workspaces",
-          "columnsFrom": [
-            "created_by"
-          ],
           "tableTo": "users",
           "schemaTo": "auth",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "workspaces_slug_unique": {
           "name": "workspaces_slug_unique",
-          "columns": [
-            "slug"
-          ],
-          "nullsNotDistinct": false
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
         }
       },
       "policies": {
@@ -2149,27 +1721,21 @@
           "name": "workspaces: members read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_member(\"workspaces\".\"id\") or \"workspaces\".\"created_by\" = (select auth.uid())"
         },
         "workspaces: users create their own": {
           "name": "workspaces: users create their own",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "withCheck": "\"workspaces\".\"created_by\" = (select auth.uid())"
         },
         "workspaces: admins update": {
           "name": "workspaces: admins update",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_admin(\"workspaces\".\"id\")",
           "withCheck": "private.is_workspace_admin(\"workspaces\".\"id\")"
         },
@@ -2177,13 +1743,242 @@
           "name": "workspaces: owners delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "authenticated"
-          ],
+          "to": ["authenticated"],
           "using": "private.is_workspace_owner(\"workspaces\".\"id\")"
         }
       },
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.invitations": {
+      "name": "invitations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "member_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'member'"
+        },
+        "invited_by": {
+          "name": "invited_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "auth.uid()"
+        },
+        "accepted_at": {
+          "name": "accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "invitations_email_idx": {
+          "name": "invitations_email_idx",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "invitations_workspace_id_workspaces_id_fk": {
+          "name": "invitations_workspace_id_workspaces_id_fk",
+          "tableFrom": "invitations",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "invitations_invited_by_users_id_fk": {
+          "name": "invitations_invited_by_users_id_fk",
+          "tableFrom": "invitations",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "invitations_workspace_email_key": {
+          "name": "invitations_workspace_email_key",
+          "nullsNotDistinct": false,
+          "columns": ["workspace_id", "email"]
+        }
+      },
+      "policies": {
+        "invitations: members read": {
+          "name": "invitations: members read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["authenticated"],
+          "using": "private.is_workspace_member(\"invitations\".\"workspace_id\")"
+        },
+        "invitations: admins insert": {
+          "name": "invitations: admins insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["authenticated"],
+          "withCheck": "private.is_workspace_admin(\"invitations\".\"workspace_id\")"
+        },
+        "invitations: admins update": {
+          "name": "invitations: admins update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["authenticated"],
+          "using": "private.is_workspace_admin(\"invitations\".\"workspace_id\")",
+          "withCheck": "private.is_workspace_admin(\"invitations\".\"workspace_id\")"
+        },
+        "invitations: admins delete": {
+          "name": "invitations: admins delete",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": ["authenticated"],
+          "using": "private.is_workspace_admin(\"invitations\".\"workspace_id\")"
+        }
+      },
+      "checkConstraints": {
+        "invitations_role_not_owner": {
+          "name": "invitations_role_not_owner",
+          "value": "\"invitations\".\"role\" <> 'owner'"
+        },
+        "invitations_email_lower": {
+          "name": "invitations_email_lower",
+          "value": "\"invitations\".\"email\" = lower(\"invitations\".\"email\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.user_preferences": {
+      "name": "user_preferences",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "theme": {
+          "name": "theme",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'light'"
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'he'"
+        },
+        "notifications": {
+          "name": "notifications",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "user_preferences_user_id_users_id_fk": {
+          "name": "user_preferences_user_id_users_id_fk",
+          "tableFrom": "user_preferences",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "user_preferences: users read their own": {
+          "name": "user_preferences: users read their own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["authenticated"],
+          "using": "\"user_preferences\".\"user_id\" = (select auth.uid())"
+        },
+        "user_preferences: users insert their own": {
+          "name": "user_preferences: users insert their own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["authenticated"],
+          "withCheck": "\"user_preferences\".\"user_id\" = (select auth.uid())"
+        },
+        "user_preferences: users update their own": {
+          "name": "user_preferences: users update their own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["authenticated"],
+          "using": "\"user_preferences\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"user_preferences\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "user_preferences_theme": {
+          "name": "user_preferences_theme",
+          "value": "\"user_preferences\".\"theme\" in ('light', 'dark')"
+        },
+        "user_preferences_language": {
+          "name": "user_preferences_language",
+          "value": "\"user_preferences\".\"language\" in ('he', 'en')"
+        }
+      },
       "isRLSEnabled": false
     }
   },
@@ -2203,13 +1998,7 @@
     "public.agent_template": {
       "name": "agent_template",
       "schema": "public",
-      "values": [
-        "research",
-        "content",
-        "code",
-        "decompose",
-        "blank"
-      ]
+      "values": ["research", "content", "code", "decompose", "blank"]
     },
     "public.approval_kind": {
       "name": "approval_kind",
@@ -2224,30 +2013,17 @@
     "public.approval_policy": {
       "name": "approval_policy",
       "schema": "public",
-      "values": [
-        "autonomous",
-        "before_finish",
-        "sensitive_actions"
-      ]
+      "values": ["autonomous", "before_finish", "sensitive_actions"]
     },
     "public.approval_status": {
       "name": "approval_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "approved",
-        "rejected"
-      ]
+      "values": ["pending", "approved", "rejected"]
     },
     "public.member_role": {
       "name": "member_role",
       "schema": "public",
-      "values": [
-        "owner",
-        "admin",
-        "member",
-        "viewer"
-      ]
+      "values": ["owner", "admin", "member", "viewer"]
     },
     "public.run_status": {
       "name": "run_status",
@@ -2264,30 +2040,17 @@
     "public.run_step_kind": {
       "name": "run_step_kind",
       "schema": "public",
-      "values": [
-        "thought",
-        "tool",
-        "result"
-      ]
+      "values": ["thought", "tool", "result"]
     },
     "public.task_priority": {
       "name": "task_priority",
       "schema": "public",
-      "values": [
-        "low",
-        "medium",
-        "high"
-      ]
+      "values": ["low", "medium", "high"]
     },
     "public.task_status": {
       "name": "task_status",
       "schema": "public",
-      "values": [
-        "todo",
-        "in_progress",
-        "awaiting_approval",
-        "done"
-      ]
+      "values": ["todo", "in_progress", "awaiting_approval", "done"]
     }
   },
   "schemas": {},
