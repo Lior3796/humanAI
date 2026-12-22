@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
@@ -59,5 +60,46 @@ export function Td({ className, ...props }: ComponentProps<"td">) {
       )}
       {...props}
     />
+  );
+}
+
+/**
+ * A `Th` whose label is a button that sorts by the column. `direction` is set
+ * on the column the table is sorted by; it fills `aria-sort` and shows a small
+ * arrow.
+ */
+export function SortTh({
+  children,
+  direction,
+  onSort,
+  ...props
+}: Omit<ComponentProps<"th">, "onClick"> & {
+  direction?: "asc" | "desc";
+  onSort: () => void;
+}) {
+  const Arrow = direction === "desc" ? ArrowDown : ArrowUp;
+  return (
+    <Th
+      aria-sort={
+        direction === "asc"
+          ? "ascending"
+          : direction === "desc"
+            ? "descending"
+            : undefined
+      }
+      {...props}
+    >
+      <button
+        type="button"
+        onClick={onSort}
+        className={cn(
+          "inline-flex cursor-pointer items-center gap-1 rounded-sm text-label hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2",
+          direction && "text-ink",
+        )}
+      >
+        {children}
+        {direction ? <Arrow aria-hidden size={12} strokeWidth={1.5} /> : null}
+      </button>
+    </Th>
   );
 }
