@@ -160,7 +160,9 @@ describe.skipIf(!url)("task detail data", () => {
       });
       return loadTaskDetail(tx, USERS.lior, 142);
     });
-    expect(d?.comments.at(-1)).toMatchObject({
+    // The seeded comments are stamped 09:12 / 09:14 today, so before that time
+    // a new one sorts first: find it by its text.
+    expect(d?.comments.find((c) => c.body === "תגובה חדשה")).toMatchObject({
       authorKind: "human",
       authorName: "ליאור",
       body: "תגובה חדשה",
