@@ -1,9 +1,9 @@
 import "server-only";
 import { asUser } from "@/lib/db/as-user";
+import { decideApprovalTx, type DecideTxResult } from "./decide";
 import { AGENT_EVENTS, sendAgentEvents } from "@/lib/inngest/client";
 import {
   createRun,
-  decideApprovalRow,
   runOnAssigned,
   runOnStatusChanged,
   stopRunRow,
@@ -82,24 +82,43 @@ export async function stopRun(userId: string, runId: string): Promise<boolean> {
   return stopped;
 }
 
-/** "אשר" / "דחה" (screen 11). False when the approval is not pending. */
+export type DecideResult =
+  | Exclude<DecideTxResult, { status: "ok" }>
+  | Omit<Extract<DecideTxResult, { status: "ok" }>, "runStopped">;
+
+/**
+ * "אישור" / "דחייה" (screen 11). Saves the decision and applies it to the run
+ * under RLS (see `decideApprovalTx`), then tells Inngest: an approval wakes the
+ * run waiting on it, a rejection cancels the stopped run's function.
+ *
+ * The database is the source of truth, so a failed event send is logged and
+ * the decision still stands (locally there may be no Inngest dev server).
+ */
 export async function decideApproval(
   userId: string,
   approvalId: string,
   decision: Decision,
   note?: string | null,
-): Promise<boolean> {
-  const row = await asUser(userId, (tx) =>
-    decideApprovalRow(tx, { approvalId, decision, note, userId }),
+): Promise<DecideResult> {
+  const result = await asUser(userId, (tx) =>
+    decideApprovalTx(tx, { userId, approvalId, decision, note: note ?? null }),
   );
-  if (!row) return false;
-  if (row.runId) {
-    await notify([
-      {
-        name: AGENT_EVENTS.approvalDecided,
-        data: { approvalId, runId: row.runId },
-      },
-    ]);
+  if (result.status !== "ok") return result;
+
+  const { runId, runStopped, ...rest } = result;
+  if (runId) {
+    const event =
+      decision === "approved"
+        ? {
+            name: AGENT_EVENTS.approvalDecided,
+            data: { approvalId, runId },
+          }
+        : runStopped
+          ? { name: AGENT_EVENTS.runStopped, data: { runId } }
+          : null;
+    if (event) {
+      await notify([event]);
+    }
   }
-  return true;
+  return { ...rest, runId };
 }

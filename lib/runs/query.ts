@@ -33,7 +33,7 @@ export const postStopRun = (runId: string) => post(`/api/runs/${runId}/stop`);
 
 /** "המשך": approves the approval the run waits for. */
 export const postContinue = (approvalId: string) =>
-  post(`/api/approvals/${approvalId}/decision`, { decision: "approved" });
+  post(`/api/approvals/${approvalId}`, { decision: "approved" });
 
 /** "הרצה מחדש": a new run of the same agent; resolves to the new run's id. */
 export async function postRerun(agentId: string): Promise<string> {

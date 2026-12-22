@@ -43,9 +43,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     id: "board",
     label: "לוח משימות",
-    href: `/projects/${DEMO_PROJECT_ID}/board`,
+    // Redirects to the board of the user's first project.
+    href: "/board",
     icon: Kanban,
     match: [
+      /^\/board\/?$/,
       /^\/projects\/[^/]+\/(board|list)\/?$/,
       /^\/tasks\/[^/]+\/?$/,
       /^\/tasks\/[^/]+\/agent\/new\/?$/,

@@ -645,6 +645,49 @@ export const comments = pgTable(
   ],
 );
 
+/**
+ * Screen 14: a user's own settings (theme, language, notifications). Not tied
+ * to a workspace; each user reads and writes only their own row. No row means
+ * the defaults in `lib/profile/prefs.ts`.
+ */
+export const userPreferences = pgTable(
+  "user_preferences",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    theme: text("theme").notNull().default("light"),
+    language: text("language").notNull().default("he"),
+    /** `{ "<event>": { "app": bool, "email": bool } }`, see lib/profile/prefs.ts. */
+    notifications: jsonb("notifications")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("user_preferences_theme", sql`${t.theme} in ('light', 'dark')`),
+    check("user_preferences_language", sql`${t.language} in ('he', 'en')`),
+    pgPolicy("user_preferences: users read their own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${authUid}`,
+    }),
+    pgPolicy("user_preferences: users insert their own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${authUid}`,
+    }),
+    pgPolicy("user_preferences: users update their own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${authUid}`,
+      withCheck: sql`${t.userId} = ${authUid}`,
+    }),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Relations (for `db.query.*`)
 // ---------------------------------------------------------------------------
@@ -768,3 +811,4 @@ export type RunStep = typeof runSteps.$inferSelect;
 export type Approval = typeof approvals.$inferSelect;
 export type Artifact = typeof artifacts.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
+export type UserPreferences = typeof userPreferences.$inferSelect;

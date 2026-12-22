@@ -167,7 +167,7 @@ describe("RunView", () => {
 
   it("continues a run that waits for approval", async () => {
     const fetchMock = routedFetch(
-      () => new Response(JSON.stringify({ decided: "approved" })),
+      () => new Response(JSON.stringify({ approval: { id: "ap-1" } })),
     );
     vi.stubGlobal("fetch", fetchMock);
     renderView({
@@ -178,7 +178,7 @@ describe("RunView", () => {
     fireEvent.click(screen.getByRole("button", { name: "המשך" }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
-        "/api/approvals/ap-1/decision",
+        "/api/approvals/ap-1",
         expect.objectContaining({
           body: JSON.stringify({ decision: "approved" }),
         }),
