@@ -239,6 +239,7 @@ export function Board({ data }: { data: BoardData }) {
       data.cards,
       String(event.active.id),
       String(event.over.id),
+      dropPlacement(event),
     );
     if (planned) move.mutate(planned);
   }
@@ -361,6 +362,20 @@ export function Board({ data }: { data: BoardData }) {
       </PageBody>
     </>
   );
+}
+
+/**
+ * A card dropped below the middle of the card it is over goes after it, so a
+ * drop under a column's last card lands at the end. Keyboard moves keep going
+ * before the card they are over (they arrive at a column's first card).
+ */
+function dropPlacement({ active, over, activatorEvent }: DragEndEvent) {
+  const dropped = active.rect.current.translated;
+  if (!over || !dropped || activatorEvent instanceof KeyboardEvent) {
+    return "before";
+  }
+  const middle = (r: { top: number; height: number }) => r.top + r.height / 2;
+  return middle(dropped) > middle(over.rect) ? "after" : "before";
 }
 
 function BoardColumn({
