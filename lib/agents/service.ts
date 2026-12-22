@@ -19,9 +19,23 @@ import {
  * event that does the work in the background.
  */
 
+/**
+ * Sends engine events after the rows are committed. A failed send is logged,
+ * not thrown: the person's action is already saved (a stopped run stays
+ * stopped, and the engine checks the run's status before each step), so the
+ * screen must not report it as failed.
+ */
+async function notify(events: Parameters<typeof sendAgentEvents>[0]) {
+  try {
+    await sendAgentEvents(events);
+  } catch (error) {
+    console.error("agent engine: could not send events", error);
+  }
+}
+
 async function enqueue(run: CreatedRun | null): Promise<CreatedRun | null> {
   if (run) {
-    await sendAgentEvents([
+    await notify([
       { name: AGENT_EVENTS.runRequested, data: { runId: run.runId } },
     ]);
   }
@@ -63,7 +77,7 @@ export async function afterTaskStatusChanged(
 export async function stopRun(userId: string, runId: string): Promise<boolean> {
   const stopped = await asUser(userId, (tx) => stopRunRow(tx, runId));
   if (stopped) {
-    await sendAgentEvents([{ name: AGENT_EVENTS.runStopped, data: { runId } }]);
+    await notify([{ name: AGENT_EVENTS.runStopped, data: { runId } }]);
   }
   return stopped;
 }
@@ -80,7 +94,7 @@ export async function decideApproval(
   );
   if (!row) return false;
   if (row.runId) {
-    await sendAgentEvents([
+    await notify([
       {
         name: AGENT_EVENTS.approvalDecided,
         data: { approvalId, runId: row.runId },
