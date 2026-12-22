@@ -80,13 +80,25 @@ describe("email check", () => {
 
 describe("auth routing", () => {
   it("lets anyone open the login, signup and callback pages", () => {
-    for (const path of ["/login", "/signup", "/auth/confirm", "/dev/x"]) {
+    for (const path of [
+      "/login",
+      "/signup",
+      "/auth/confirm",
+      "/dev/x",
+      "/api/inngest",
+    ]) {
       expect(isPublicPath(path)).toBe(true);
     }
   });
 
   it("protects the app routes and onboarding", () => {
-    for (const path of ["/", "/projects", "/tasks/1", "/onboarding"]) {
+    for (const path of [
+      "/",
+      "/projects",
+      "/tasks/1",
+      "/onboarding",
+      "/api/runs/1/stop",
+    ]) {
       expect(isPublicPath(path)).toBe(false);
     }
     expect(isPublicPath("/loginx")).toBe(false);
