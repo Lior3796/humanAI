@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { writeResponse } from "@/lib/board/http";
+import { createTaskForCurrentUser } from "@/lib/board/load";
 import { loadTaskListForCurrentUser } from "@/lib/task-list/load";
 
 /** A project's top-level tasks for the list view (screen 06). */
@@ -16,4 +18,16 @@ export async function GET(
     case "not_found":
       return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
+}
+
+/** Adds a card (screen 05): body `{ "title": "...", "status": "todo" }`. */
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const body = await request.json().catch(() => null);
+  return writeResponse(
+    await createTaskForCurrentUser((await params).id, body),
+    201,
+  );
 }
