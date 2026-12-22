@@ -22,6 +22,20 @@ export async function currentUserId(): Promise<string | null> {
   return typeof sub === "string" ? sub : null;
 }
 
+/** The signed-in user's id and email from the Supabase session, or null. */
+export async function currentUser(): Promise<{
+  id: string;
+  email: string;
+} | null> {
+  if (!getSupabaseEnv()) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (typeof sub !== "string") return null;
+  const email = data?.claims?.email;
+  return { id: sub, email: typeof email === "string" ? email : "" };
+}
+
 /**
  * Runs `fn` in one transaction as `userId`: role `authenticated` with the
  * user's JWT claims, so row level security limits every query to what the

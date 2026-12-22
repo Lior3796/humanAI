@@ -1,11 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  DEMO_PROJECT_ID,
-  NAV_ITEMS,
-  activeNavItemId,
-} from "../components/app-shell/nav-items";
+import { NAV_ITEMS, activeNavItemId } from "../components/app-shell/nav-items";
 
 const root = join(import.meta.dirname, "..");
 
@@ -52,10 +48,9 @@ describe("app shell navigation", () => {
     }
   });
 
-  it("the board link opens the demo project", () => {
-    expect(NAV_ITEMS.find((i) => i.id === "board")?.href).toBe(
-      `/projects/${DEMO_PROJECT_ID}/board`,
-    );
+  it("the board link opens the user's first project through /board", () => {
+    expect(NAV_ITEMS.find((i) => i.id === "board")?.href).toBe("/board");
+    expect(activeNavItemId("/projects/abc/board")).toBe("board");
   });
 
   it.each(["/login", "/signup", "/onboarding"])(

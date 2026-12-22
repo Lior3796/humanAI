@@ -348,6 +348,12 @@ export async function applyApprovalDecision(
   if (ctx.status === "stopped" || ctx.status === "failed") {
     return { resume: false, outcome: { kind: "stopped", reason: "stopped" } };
   }
+  // Already applied (the approvals screen applies a decision right away, then
+  // the waiting Inngest function calls this again): do not apply it twice.
+  if (ctx.status === "succeeded") {
+    return { resume: false, outcome: { kind: "finished" } };
+  }
+  if (ctx.status !== "awaiting_approval") return { resume: true };
 
   const approved = a.status === "approved";
   const note = a.note ? ` הערה: ${a.note}` : "";
@@ -386,6 +392,32 @@ export async function applyApprovalDecision(
   `;
   await setStatus(sql, ctx, "running", "running");
   return { resume: true };
+}
+
+/**
+ * A person rejected the request a run waits on (screen 11, "דחייה"): the run
+ * and its agent stop, and the rejection and its note go into the run log.
+ * Returns false when the run had already finished.
+ */
+export async function stopRunOnRejection(
+  sql: Sql,
+  approvalId: string,
+): Promise<boolean> {
+  const [a] = await sql<
+    { runId: string | null; summary: string; note: string | null }[]
+  >`
+    select run_id as "runId", summary, note
+    from public.approvals where id = ${approvalId} and status = 'rejected'
+  `;
+  if (!a?.runId) return false;
+  const ctx = await loadRunContext(sql, a.runId);
+  if (!ctx || FINISHED.includes(ctx.status)) return false;
+  const note = a.note ? ` הערה: ${a.note}` : "";
+  await addSteps(sql, ctx, [
+    { kind: "result", content: `נדחה: ${a.summary}.${note} הריצה נעצרה.` },
+  ]);
+  await setStatus(sql, ctx, "stopped", "stopped", "approval_rejected");
+  return true;
 }
 
 /** Marks a run failed (Inngest gave up after its retries). */
