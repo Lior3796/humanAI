@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Assistant, Frank_Ruhl_Libre, IBM_Plex_Mono } from "next/font/google";
+import { THEME_INIT_SCRIPT } from "@/lib/profile/theme";
 import "./globals.css";
 
 // Each font sets the matching token variable (--font-display / --font-sans /
@@ -37,7 +38,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="he"
       dir="rtl"
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      // The theme script below may set data-theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
