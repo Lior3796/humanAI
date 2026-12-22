@@ -94,6 +94,14 @@ export const runStatus = pgEnum("run_status", [
   "stopped",
 ]);
 
+/** What started a run (issue #13): a person, a task change, or a parent agent. */
+export const runTrigger = pgEnum("run_trigger", [
+  "manual",
+  "assigned",
+  "status_changed",
+  "spawned",
+]);
+
 /** Screen 09 log: thought, tool, result. */
 export const runStepKind = pgEnum("run_step_kind", [
   "thought",
@@ -449,6 +457,11 @@ export const agentRuns = pgTable(
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
     budgetUsd: usd("budget_usd").notNull().default("3"),
+    trigger: runTrigger("trigger").notNull().default("manual"),
+    /** The model conversation so far (AI SDK ModelMessage[]), so a paused run can resume. */
+    messages: jsonb("messages"),
+    /** Why the run failed or stopped, e.g. "budget_exhausted". */
+    error: text("error"),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => authUsers.id, {
