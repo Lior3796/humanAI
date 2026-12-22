@@ -91,6 +91,13 @@
   --radius-lg: var(--radius-lg);
   --radius-pill: var(--radius-pill);
 
+  /*
+   * Shadows: only modals and drawers get one (DESIGN.md rule 3). The value is
+   * the drawer's in design/screens/07-task-detail.html, tinted with ink.
+   */
+  --shadow-*: initial;
+  --shadow-drawer: 0 12px 40px color-mix(in srgb, var(--ink) 12%, transparent);
+
   /* Spacing unit is --space-1 (4px): p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32. */
   --spacing: var(--space-1);
 }
