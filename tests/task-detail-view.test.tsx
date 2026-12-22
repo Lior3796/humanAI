@@ -57,13 +57,17 @@ const data: TaskDetail = {
   },
   peers: [
     {
+      id: "30000000-0000-4000-8000-000000000138",
       number: 138,
       title: "לסגור הצעת מחיר ללקוח",
       status: "in_progress",
       assigneeKind: "human",
       assigneeName: "ליאור",
       chip: null,
+      chipAi: false,
       costUsd: null,
+      position: 1,
+      mine: true,
     },
   ],
   agent: {
