@@ -94,6 +94,14 @@ export const runStatus = pgEnum("run_status", [
   "stopped",
 ]);
 
+/** What started a run (issue #13): a person, a task change, or a parent agent. */
+export const runTrigger = pgEnum("run_trigger", [
+  "manual",
+  "assigned",
+  "status_changed",
+  "spawned",
+]);
+
 /** Screen 09 log: thought, tool, result. */
 export const runStepKind = pgEnum("run_step_kind", [
   "thought",
@@ -449,6 +457,11 @@ export const agentRuns = pgTable(
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
     budgetUsd: usd("budget_usd").notNull().default("3"),
+    trigger: runTrigger("trigger").notNull().default("manual"),
+    /** The model conversation so far (AI SDK ModelMessage[]), so a paused run can resume. */
+    messages: jsonb("messages"),
+    /** Why the run failed or stopped, e.g. "budget_exhausted". */
+    error: text("error"),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => authUsers.id, {
@@ -632,6 +645,49 @@ export const comments = pgTable(
   ],
 );
 
+/**
+ * Screen 14: a user's own settings (theme, language, notifications). Not tied
+ * to a workspace; each user reads and writes only their own row. No row means
+ * the defaults in `lib/profile/prefs.ts`.
+ */
+export const userPreferences = pgTable(
+  "user_preferences",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    theme: text("theme").notNull().default("light"),
+    language: text("language").notNull().default("he"),
+    /** `{ "<event>": { "app": bool, "email": bool } }`, see lib/profile/prefs.ts. */
+    notifications: jsonb("notifications")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("user_preferences_theme", sql`${t.theme} in ('light', 'dark')`),
+    check("user_preferences_language", sql`${t.language} in ('he', 'en')`),
+    pgPolicy("user_preferences: users read their own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${authUid}`,
+    }),
+    pgPolicy("user_preferences: users insert their own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.userId} = ${authUid}`,
+    }),
+    pgPolicy("user_preferences: users update their own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${authUid}`,
+      withCheck: sql`${t.userId} = ${authUid}`,
+    }),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Relations (for `db.query.*`)
 // ---------------------------------------------------------------------------
@@ -755,3 +811,4 @@ export type RunStep = typeof runSteps.$inferSelect;
 export type Approval = typeof approvals.$inferSelect;
 export type Artifact = typeof artifacts.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
+export type UserPreferences = typeof userPreferences.$inferSelect;
