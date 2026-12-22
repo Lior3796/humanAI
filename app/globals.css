@@ -97,6 +97,8 @@
    */
   --shadow-*: initial;
   --shadow-drawer: 0 12px 40px color-mix(in srgb, var(--ink) 12%, transparent);
+  /* The modal's, from design/screens/08-create-agent.html. */
+  --shadow-modal: 0 24px 64px color-mix(in srgb, var(--ink) 30%, transparent);
 
   /* Spacing unit is --space-1 (4px): p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32. */
   --spacing: var(--space-1);
