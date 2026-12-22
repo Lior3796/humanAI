@@ -57,6 +57,40 @@ describe("planMove", () => {
     });
   });
 
+  it("drops below a card in another column: goes after it", () => {
+    expect(planMove(board, "a2", "b2", "after")?.orderedIds).toEqual([
+      "b1",
+      "b2",
+      "a2",
+    ]);
+    expect(planMove(board, "a2", "b1", "after")?.orderedIds).toEqual([
+      "b1",
+      "a2",
+      "b2",
+    ]);
+  });
+
+  it("drops above a card in another column: goes before it", () => {
+    expect(planMove(board, "a2", "b1", "before")?.orderedIds).toEqual([
+      "a2",
+      "b1",
+      "b2",
+    ]);
+  });
+
+  it("ignores placement inside a column (dnd-kit's arrayMove order)", () => {
+    expect(planMove(board, "a1", "a3", "before")?.orderedIds).toEqual([
+      "a2",
+      "a3",
+      "a1",
+    ]);
+    expect(planMove(board, "a3", "a1", "after")?.orderedIds).toEqual([
+      "a3",
+      "a1",
+      "a2",
+    ]);
+  });
+
   it("drops on a column: goes to its end, also an empty one", () => {
     expect(
       planMove(board, "a1", columnDropId("in_progress"))?.orderedIds,

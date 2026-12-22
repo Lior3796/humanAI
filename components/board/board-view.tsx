@@ -181,30 +181,38 @@ export function Board({ data }: { data: BoardData }) {
 
   const move = useMutation({
     mutationKey: ["board-move"],
-    mutationFn: postMove,
-    onMutate: async (m: Move) => {
-      await queryClient.cancelQueries({ queryKey: boardQueryKey(projectId) });
-      const previous = queryClient.getQueryData<BoardData>(
-        boardQueryKey(projectId),
-      );
+    mutationFn: ({ move }: { move: Move; previous?: BoardData }) =>
+      postMove(move),
+    onError: (_err, { previous }) => {
       if (previous) {
-        queryClient.setQueryData<BoardData>(boardQueryKey(projectId), {
-          ...previous,
-          cards: applyMove(previous.cards, m),
-        });
-      }
-      setError(null);
-      return { previous };
-    },
-    onError: (_err, _m, ctx) => {
-      if (ctx?.previous) {
-        queryClient.setQueryData(boardQueryKey(projectId), ctx.previous);
+        queryClient.setQueryData(boardQueryKey(projectId), previous);
       }
       setError("לא הצלחנו להזיז את המשימה. נסה שוב.");
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: boardQueryKey(projectId) }),
   });
+
+  /**
+   * Moves the card in the cache in the same frame as the drop, so it is
+   * already in its new column when the overlay goes away (an onMutate update
+   * comes a tick later and the card flashes back in the old column).
+   */
+  function commitMove(m: Move) {
+    const key = boardQueryKey(projectId);
+    const previous = queryClient.getQueryData<BoardData>(key);
+    if (previous) {
+      queryClient.setQueryData<BoardData>(key, {
+        ...previous,
+        cards: applyMove(previous.cards, m),
+      });
+    }
+    // A refetch already on its way would bring the old board back. Without
+    // `revert: false`, cancelling it would also restore the old board.
+    void queryClient.cancelQueries({ queryKey: key }, { revert: false });
+    setError(null);
+    move.mutate({ move: m, previous });
+  }
 
   const byId = new Map(data.cards.map((c) => [c.id, c]));
   const nameOf = (id: UniqueIdentifier) => {
@@ -239,8 +247,9 @@ export function Board({ data }: { data: BoardData }) {
       data.cards,
       String(event.active.id),
       String(event.over.id),
+      dropPlacement(event),
     );
-    if (planned) move.mutate(planned);
+    if (planned) commitMove(planned);
   }
 
   const active = activeId ? byId.get(activeId) : undefined;
@@ -352,7 +361,12 @@ export function Board({ data }: { data: BoardData }) {
               })}
             </div>
           </div>
-          <DragOverlay>
+          {/*
+            No drop animation: dnd-kit's default flies the card back to where
+            the drag started, which is the old column for a move between
+            columns. The card is already in place (commitMove).
+          */}
+          <DragOverlay dropAnimation={null}>
             {active ? (
               <CardContent card={active} className="shadow-lg" />
             ) : null}
@@ -361,6 +375,20 @@ export function Board({ data }: { data: BoardData }) {
       </PageBody>
     </>
   );
+}
+
+/**
+ * A card dropped below the middle of the card it is over goes after it, so a
+ * drop under a column's last card lands at the end. Keyboard moves keep going
+ * before the card they are over (they arrive at a column's first card).
+ */
+function dropPlacement({ active, over, activatorEvent }: DragEndEvent) {
+  const dropped = active.rect.current.translated;
+  if (!over || !dropped || activatorEvent instanceof KeyboardEvent) {
+    return "before";
+  }
+  const middle = (r: { top: number; height: number }) => r.top + r.height / 2;
+  return middle(dropped) > middle(over.rect) ? "after" : "before";
 }
 
 function BoardColumn({

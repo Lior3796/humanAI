@@ -17,15 +17,20 @@ export type Move = {
   orderedIds: string[];
 };
 
+/** Which side of the card it is over a dropped card goes to. */
+export type Placement = "before" | "after";
+
 /**
- * Where a card lands when it is dropped on `overId`: another card (take its
- * place) or a column (go to the end). Works on the full board, so cards hidden
- * by a filter keep their places. Returns null when nothing changes.
+ * Where a card lands when it is dropped on `overId`: another card or a column
+ * (go to the end). From another column, `placement` says which side of the
+ * card it goes to (before when not given). Works on the full board, so cards
+ * hidden by a filter keep their places. Returns null when nothing changes.
  */
 export function planMove(
   cards: BoardCard[],
   activeId: string,
   overId: string,
+  placement: Placement = "before",
 ): Move | null {
   const active = cards.find((c) => c.id === activeId);
   if (!active || activeId === overId) return null;
@@ -48,8 +53,9 @@ export function planMove(
   } else {
     const overIndex = rest.indexOf(overCard.id);
     // Moving down inside a column puts the card after the one it is over,
-    // like dnd-kit's arrayMove; from another column it goes before it.
-    at = from !== -1 && from <= overIndex ? overIndex + 1 : overIndex;
+    // like dnd-kit's arrayMove; from another column `placement` decides.
+    const after = from === -1 ? placement === "after" : from <= overIndex;
+    at = after ? overIndex + 1 : overIndex;
   }
   const orderedIds = [...rest.slice(0, at), activeId, ...rest.slice(at)];
   if (from !== -1 && orderedIds.every((id, i) => id === column[i])) {
