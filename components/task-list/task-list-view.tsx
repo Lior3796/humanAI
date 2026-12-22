@@ -10,12 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  DataTable,
-  DataTableCell,
-  DataTableHead,
-  DataTableSortHead,
-} from "@/components/ui/data-table";
+import { DataTable, SortTh, Td, Th } from "@/components/ui/data-table";
 import { BOARD_COLUMNS } from "@/db/board";
 import type { ListTask, TaskListData } from "@/db/task-list";
 import { formatDue } from "@/lib/dashboard/format";
@@ -219,20 +214,20 @@ export function TaskList({ data }: { data: TaskListData }) {
           </span>
         </div>
 
-        <DataTable className="min-w-215" aria-label="משימות">
+        <DataTable tableClassName="min-w-215" label="משימות">
           <thead>
             <tr>
-              <DataTableHead className="w-8">
+              <Th className="w-8">
                 <span className="sr-only">בחירה</span>
-              </DataTableHead>
+              </Th>
               {COLUMNS.map((key) => (
-                <DataTableSortHead
+                <SortTh
                   key={key}
                   direction={sort.key === key ? sort.dir : undefined}
                   onSort={() => setSort((s) => nextSort(s, key))}
                 >
                   {HEAD_LABEL[key]}
-                </DataTableSortHead>
+                </SortTh>
               ))}
             </tr>
           </thead>
@@ -248,9 +243,9 @@ export function TaskList({ data }: { data: TaskListData }) {
             ))}
             {rows.length === 0 ? (
               <tr>
-                <DataTableCell colSpan={8} className="text-small text-muted">
+                <Td colSpan={8} className="text-small text-muted">
                   אין משימות שמתאימות לסינון.
-                </DataTableCell>
+                </Td>
               </tr>
             ) : null}
           </tbody>
@@ -273,7 +268,7 @@ function TaskRow({
 }) {
   return (
     <tr className={cn(selected && "bg-surface")}>
-      <DataTableCell>
+      <Td>
         <input
           type="checkbox"
           aria-label={`בחירה: #${task.number}`}
@@ -281,19 +276,19 @@ function TaskRow({
           onChange={onToggle}
           className="accent-ink"
         />
-      </DataTableCell>
-      <DataTableCell className="font-mono text-label font-normal text-muted">
+      </Td>
+      <Td className="font-mono text-label font-normal text-muted">
         #{task.number}
-      </DataTableCell>
-      <DataTableCell className="font-medium">
+      </Td>
+      <Td className="font-medium">
         <Link
           href={`/tasks/${task.number}`}
           className="text-ink no-underline hover:text-muted"
         >
           {task.title}
         </Link>
-      </DataTableCell>
-      <DataTableCell>
+      </Td>
+      <Td>
         {task.assigneeKind ? (
           <span className="inline-flex items-center gap-2">
             <Avatar
@@ -305,21 +300,17 @@ function TaskRow({
         ) : (
           <span className="text-muted">—</span>
         )}
-      </DataTableCell>
-      <DataTableCell>
+      </Td>
+      <Td>
         <Badge
           variant={task.status === "awaiting_approval" ? "ink" : "default"}
         >
           {STATUS_LABEL[task.status]}
         </Badge>
-      </DataTableCell>
-      <DataTableCell>{PRIORITY_LABEL[task.priority]}</DataTableCell>
-      <DataTableCell className="text-muted">
-        {formatDue(task.dueDate, today)}
-      </DataTableCell>
-      <DataTableCell className="font-mono text-mono">
-        {formatCost(task.costUsd)}
-      </DataTableCell>
+      </Td>
+      <Td>{PRIORITY_LABEL[task.priority]}</Td>
+      <Td className="text-muted">{formatDue(task.dueDate, today)}</Td>
+      <Td className="font-mono text-mono">{formatCost(task.costUsd)}</Td>
     </tr>
   );
 }
