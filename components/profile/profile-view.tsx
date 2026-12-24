@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { ProfileData } from "@/db/profile";
+import type { SidebarData } from "@/db/sidebar";
 import {
   DISPLAY_NAME_MAX,
   isValidDisplayName,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/profile/prefs";
 import { profileQuery, profileQueryKey, putProfile } from "@/lib/profile/query";
 import { applyTheme } from "@/lib/profile/theme";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 
 const FORM_ID = "profile-form";
 const th =
@@ -93,6 +95,10 @@ export function Profile({ data }: { data: ProfileData }) {
     onSuccess: (next) => {
       applyTheme(next.preferences.theme);
       queryClient.setQueryData(profileQueryKey, next);
+      queryClient.setQueryData<SidebarData>(
+        sidebarQueryKey,
+        (old) => old && { ...old, userName: next.user.displayName },
+      );
     },
     onError: (err) => {
       setError(SAVE_ERRORS[err.message] ?? "לא הצלחנו לשמור. נסה שוב.");

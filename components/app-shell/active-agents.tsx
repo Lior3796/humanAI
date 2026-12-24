@@ -6,10 +6,11 @@ import type { ActiveAgent } from "./placeholder-data";
 /** Bottom of the sidebar: agents running now, then the signed-in user. */
 export function ActiveAgents({
   agents,
-  user,
+  userName,
 }: {
   agents: readonly ActiveAgent[];
-  user: { name: string; initial: string };
+  /** Undefined while loading. */
+  userName?: string;
 }) {
   return (
     <div className="mt-auto flex flex-col gap-2.5 border-t border-chrome-ink/12 px-2 pt-4">
@@ -42,14 +43,16 @@ export function ActiveAgents({
           aria-hidden
           className="inline-flex size-7 shrink-0 items-center justify-center rounded-pill bg-chrome-ink text-label font-bold text-chrome"
         >
-          {user.initial}
+          {userName?.trim().charAt(0)}
         </span>
-        <Link
-          href="/profile"
-          className="rounded-sm text-body text-chrome-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-ink"
-        >
-          {user.name}
-        </Link>
+        {userName ? (
+          <Link
+            href="/profile"
+            className="min-w-0 truncate rounded-sm text-body text-chrome-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-ink"
+          >
+            {userName}
+          </Link>
+        ) : null}
         <form action={signOut} className="ms-auto">
           <button
             type="submit"

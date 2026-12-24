@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApprovalItemData, ApprovalsData, Decision } from "@/db/approvals";
+import type { SidebarData } from "@/db/sidebar";
 import {
   APPROVAL_TABS,
   approvalTaskLine,
@@ -26,6 +27,7 @@ import {
   postDecision,
 } from "@/lib/approvals/query";
 import { formatAgo } from "@/lib/dashboard/format";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 import { cn } from "@/lib/utils";
 
 const TITLE = "תור אישורים";
@@ -100,7 +102,10 @@ export function Approvals({ data }: { data: ApprovalsData }) {
     mutationFn: postDecision,
     onMutate: async ({ id, decision }) => {
       setError(null);
-      await queryClient.cancelQueries({ queryKey: approvalsQueryKey });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: approvalsQueryKey }),
+        queryClient.cancelQueries({ queryKey: sidebarQueryKey }),
+      ]);
       const previous =
         queryClient.getQueryData<ApprovalsData>(approvalsQueryKey);
       if (previous) {
@@ -121,7 +126,15 @@ export function Approvals({ data }: { data: ApprovalsData }) {
               : previous.rejected,
         });
       }
-      return { previous };
+      const previousSidebar =
+        queryClient.getQueryData<SidebarData>(sidebarQueryKey);
+      if (previousSidebar) {
+        queryClient.setQueryData<SidebarData>(sidebarQueryKey, {
+          ...previousSidebar,
+          pendingApprovals: Math.max(0, previousSidebar.pendingApprovals - 1),
+        });
+      }
+      return { previous, previousSidebar };
     },
     onSuccess: (approval) => {
       queryClient.setQueryData<ApprovalsData>(approvalsQueryKey, (old) =>
@@ -143,10 +156,16 @@ export function Approvals({ data }: { data: ApprovalsData }) {
       if (ctx?.previous) {
         queryClient.setQueryData(approvalsQueryKey, ctx.previous);
       }
+      if (ctx?.previousSidebar) {
+        queryClient.setQueryData(sidebarQueryKey, ctx.previousSidebar);
+      }
       setError(ERRORS[err.message] ?? "לא הצלחנו לשמור את ההחלטה.");
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: approvalsQueryKey }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: approvalsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: sidebarQueryKey }),
+      ]),
   });
 
   function decide(id: string, decision: Decision) {

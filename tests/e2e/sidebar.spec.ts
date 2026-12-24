@@ -1,0 +1,162 @@
+import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
+import { signInWithMagicLink } from "../support/run-sign-in";
+
+// The sidebar end to end against a local Supabase stack with the seed: the
+// approvals badge follows decisions (#47), and the user is the signed-in one,
+// also after a rename (#48). The approvals are the test's own and have no run,
+// so no agent is resumed or stopped; they are deleted, and יוני's name and
+// preferences restored, afterwards. Not run in CI (no Supabase there).
+//   NEXT_PUBLIC_SITE_URL=http://localhost:3147 pnpm dev --port 3147
+//   BASE_URL=http://localhost:3147 \
+//   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+//   pnpm exec playwright test tests/e2e/sidebar.spec.ts
+const baseUrl = process.env.BASE_URL ?? "http://localhost:3147";
+const dbUrl = process.env.DATABASE_URL ?? "";
+const SOLID = "10000000-0000-4000-8000-000000000001";
+const YONI = "00000000-0000-4000-8000-000000000003";
+// A finished task, so deciding does not change its status.
+const TASK_139 = "30000000-0000-4000-8000-000000000139";
+const AGENT_139 = "40000000-0000-4000-8000-000000000139";
+
+test.skip(!dbUrl, "DATABASE_URL is not set");
+test.describe.configure({ mode: "serial" });
+test.use({ viewport: { width: 1440, height: 900 } });
+
+const approvals = (page: Page) =>
+  page.getByRole("navigation").getByRole("link", { name: /^אישורים/ });
+const user = (page: Page) => page.locator('aside a[href="/profile"]');
+const badge = (count: number) => `אישורים${count || ""}`;
+
+async function withDb<T>(fn: (sql: postgres.Sql) => Promise<T>): Promise<T> {
+  const sql = postgres(dbUrl, { prepare: false });
+  try {
+    return await fn(sql);
+  } finally {
+    await sql.end();
+  }
+}
+
+test.describe("approvals badge", () => {
+  let created: string[] = [];
+  let before = 0;
+
+  test.beforeAll(async () => {
+    await withDb(async (sql) => {
+      const [row] = await sql<{ count: number }[]>`
+        select count(*)::int as count from public.approvals
+        where workspace_id = ${SOLID} and status = 'pending'`;
+      before = row!.count;
+      const rows = await sql<{ id: string }[]>`
+        insert into public.approvals
+          (workspace_id, task_id, agent_id, kind, status, summary, cost_usd)
+        select ${SOLID}, ${TASK_139}, ${AGENT_139}, 'external_action',
+          'pending', summary, 0
+        from unnest(array['בדיקת צד 1', 'בדיקת צד 2']) as summary
+        returning id`;
+      created = rows.map((r) => r.id);
+    });
+  });
+
+  test.afterAll(async () => {
+    if (created.length === 0) return;
+    await withDb(
+      (sql) => sql`delete from public.approvals where id in ${sql(created)}`,
+    );
+  });
+
+  test("drops after each decision and stays right after a refresh", async ({
+    page,
+  }, testInfo) => {
+    await signInWithMagicLink(page, baseUrl, "lior@example.com");
+    await expect(approvals(page)).toHaveText(badge(before + 2));
+    await expect(user(page)).toHaveText("ליאור");
+    await page.evaluate(() => document.fonts.ready);
+    await page
+      .locator("aside")
+      .screenshot({ path: testInfo.outputPath("sidebar-lior.png") });
+
+    await approvals(page).click();
+    const first = page.getByRole("article", { name: /בדיקת צד 1/ });
+    await first.getByRole("button", { name: "אישור" }).click();
+    await expect(approvals(page)).toHaveText(badge(before + 1));
+
+    const second = page.getByRole("article", { name: /בדיקת צד 2/ });
+    await second.getByRole("button", { name: "דחייה" }).click();
+    await expect(approvals(page)).toHaveText(badge(before));
+
+    // Both are saved, then a refresh shows the same count.
+    await expect
+      .poll(() =>
+        withDb(async (sql) => {
+          const rows = await sql<{ status: string }[]>`
+            select status from public.approvals
+            where id in ${sql(created)} order by summary`;
+          return rows.map((r) => r.status);
+        }),
+      )
+      .toEqual(["approved", "rejected"]);
+    await page.reload();
+    await expect(user(page)).toHaveText("ליאור");
+    await expect(approvals(page)).toHaveText(badge(before));
+  });
+});
+
+test.describe("signed-in user", () => {
+  let hadPreferences = false;
+
+  test.beforeAll(async () => {
+    const rows = await withDb(
+      (sql) =>
+        sql`select 1 from public.user_preferences where user_id = ${YONI}`,
+    );
+    hadPreferences = rows.length > 0;
+  });
+
+  test.afterAll(async () => {
+    await withDb(async (sql) => {
+      await sql`update public.members set display_name = 'יוני' where user_id = ${YONI}`;
+      if (!hadPreferences) {
+        await sql`delete from public.user_preferences where user_id = ${YONI}`;
+      }
+    });
+  });
+
+  test("is יוני, and follows a new name saved on /profile", async ({
+    page,
+  }, testInfo) => {
+    await signInWithMagicLink(page, baseUrl, "yoni@example.com");
+    await expect(user(page)).toHaveText("יוני");
+    await expect(
+      page.locator("aside").getByText("י", { exact: true }),
+    ).toBeVisible();
+    await page
+      .locator("aside")
+      .screenshot({ path: testInfo.outputPath("sidebar-yoni.png") });
+
+    await user(page).click();
+    await page.getByLabel("שם מלא").fill("בדיקה יוני");
+    await page.getByRole("button", { name: "שמירה" }).click();
+    await expect(user(page)).toHaveText("בדיקה יוני");
+    await expect(
+      page.locator("aside").getByText("ב", { exact: true }),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(user(page)).toHaveText("בדיקה יוני");
+  });
+
+  test("falls back to the email without a workspace (on a not-found task)", async ({
+    page,
+  }) => {
+    const email = `e2e-sidebar-${Date.now()}@example.com`;
+    try {
+      await signInWithMagicLink(page, baseUrl, email, "/onboarding");
+      await page.goto(`${baseUrl}/tasks/1`);
+      await expect(user(page)).toHaveText(email);
+      await expect(approvals(page)).toHaveText(badge(0));
+    } finally {
+      await withDb((sql) => sql`delete from auth.users where email = ${email}`);
+    }
+  });
+});

@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApprovalsView } from "@/components/approvals/approvals-view";
 import type { ApprovalItemData, ApprovalsData } from "@/db/approvals";
 import { approvalsQueryKey } from "@/lib/approvals/query";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -86,6 +87,10 @@ function renderView(d: ApprovalsData = data) {
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   client.setQueryData(approvalsQueryKey, d);
+  client.setQueryData(sidebarQueryKey, {
+    userName: "ליאור",
+    pendingApprovals: d.pending.length,
+  });
   render(
     <QueryClientProvider client={client}>
       <ApprovalsView />
@@ -130,7 +135,7 @@ describe("ApprovalsView", () => {
     let resolve!: (r: Response) => void;
     const fetchMock = vi.fn(() => new Promise<Response>((r) => (resolve = r)));
     vi.stubGlobal("fetch", fetchMock);
-    renderView();
+    const client = renderView();
 
     fireEvent.change(
       screen.getByLabelText("הערה לסוכן (נשלחת עם האישור או הדחייה)"),
@@ -144,6 +149,11 @@ describe("ApprovalsView", () => {
       expect(screen.queryByRole("article", { name: /סוכן מחקר/ })).toBeNull(),
     );
     expect(screen.getByRole("button", { name: "ממתינים · 1" })).toBeTruthy();
+    // The sidebar badge drops at the same time (#47).
+    expect(client.getQueryData(sidebarQueryKey)).toEqual({
+      userName: "ליאור",
+      pendingApprovals: 1,
+    });
     expect(screen.getByRole("button", { name: "אושרו היום · 2" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/approvals/a142",
@@ -184,7 +194,7 @@ describe("ApprovalsView", () => {
           : new Response(JSON.stringify(data)),
       ),
     );
-    renderView();
+    const client = renderView();
     const item = screen.getByRole("article", { name: /סוכן תוכן/ });
     fireEvent.click(within(item).getByRole("button", { name: "דחייה" }));
     await waitFor(() =>
@@ -193,6 +203,9 @@ describe("ApprovalsView", () => {
       ),
     );
     expect(screen.getByRole("article", { name: /סוכן תוכן/ })).toBeTruthy();
+    expect(client.getQueryData(sidebarQueryKey)).toMatchObject({
+      pendingApprovals: 2,
+    });
   });
 
   it("shows decided requests in their tab, without actions", () => {

@@ -13,6 +13,7 @@ import { ProfileView } from "@/components/profile/profile-view";
 import type { ProfileData } from "@/db/profile";
 import { DEFAULT_PREFERENCES, THEME_COOKIE } from "@/lib/profile/prefs";
 import { profileQueryKey } from "@/lib/profile/query";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 
 afterEach(() => {
   cleanup();
@@ -36,11 +37,16 @@ function renderView(d: ProfileData = data) {
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   client.setQueryData(profileQueryKey, d);
+  client.setQueryData(sidebarQueryKey, {
+    userName: d.user.displayName,
+    pendingApprovals: 3,
+  });
   render(
     <QueryClientProvider client={client}>
       <ProfileView />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 describe("ProfileView", () => {
@@ -86,7 +92,7 @@ describe("ProfileView", () => {
       );
     });
     vi.stubGlobal("fetch", fetchMock);
-    renderView();
+    const client = renderView();
 
     fireEvent.change(screen.getByLabelText("שם מלא"), {
       target: { value: " ליאור  סולומון " },
@@ -100,6 +106,11 @@ describe("ProfileView", () => {
     fireEvent.click(screen.getByRole("button", { name: "שמירה" }));
 
     await waitFor(() => expect(screen.getByText("נשמר")).toBeTruthy());
+    // The sidebar shows the new name without a refresh (#48).
+    expect(client.getQueryData(sidebarQueryKey)).toEqual({
+      userName: "ליאור סולומון",
+      pendingApprovals: 3,
+    });
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("/api/profile");
     const sent = JSON.parse(String(init?.body));

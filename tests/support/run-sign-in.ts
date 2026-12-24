@@ -29,6 +29,8 @@ export async function signInWithMagicLink(
   page: Page,
   baseUrl: string,
   email: string,
+  /** Where the link lands: "/", or "/onboarding" without a workspace. */
+  landsOn = "/",
 ) {
   const seen = await mailIds(email);
   await page.goto(`${baseUrl}/login`);
@@ -55,5 +57,5 @@ export async function signInWithMagicLink(
     )
     .toBeTruthy();
   await page.goto(link!);
-  await expect(page).toHaveURL(`${baseUrl}/`, { timeout: 30_000 });
+  await expect(page).toHaveURL(`${baseUrl}${landsOn}`, { timeout: 30_000 });
 }

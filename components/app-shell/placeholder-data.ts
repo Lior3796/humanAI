@@ -1,11 +1,7 @@
 // Static demo data for the app shell, copied from design/screens/03-dashboard.html.
-// Replace with real workspace, user and agent-run data when the backend lands.
+// Replace with real workspace and agent-run data when the backend lands.
 
 export const DEMO_WORKSPACE = "SOLID";
-
-export const DEMO_USER = { name: "ליאור", initial: "ל" };
-
-export const DEMO_PENDING_APPROVALS = 3;
 
 export type ActiveAgent = { id: string; name: string; taskNumber: number };
 

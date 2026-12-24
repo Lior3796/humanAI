@@ -1,16 +1,15 @@
-import { Bot } from "lucide-react";
-import { Suspense } from "react";
-import { ActiveAgents } from "./active-agents";
-import { NavList } from "./nav-list";
 import {
-  DEMO_ACTIVE_AGENTS,
-  DEMO_PENDING_APPROVALS,
-  DEMO_USER,
-  DEMO_WORKSPACE,
-} from "./placeholder-data";
-import { SidebarNav } from "./sidebar-nav";
-
-const badges = { approvals: DEMO_PENDING_APPROVALS };
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import { Bot } from "lucide-react";
+import { io } from "next/cache";
+import { Suspense } from "react";
+import { loadSidebarForCurrentUser } from "@/lib/sidebar/load";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
+import { DEMO_WORKSPACE } from "./placeholder-data";
+import { SidebarContent, SidebarSections } from "./sidebar-content";
 
 /** The black sidebar (`chrome`) from design/components/app-shell-sidebar.png. */
 export function Sidebar() {
@@ -28,15 +27,25 @@ export function Sidebar() {
         Workspace
         <span className="font-medium text-chrome-ink">{DEMO_WORKSPACE}</span>
       </div>
-      {/*
-        usePathname suspends while prerendering routes with unknown dynamic
-        params (cacheComponents), so the fallback is the same list with no
-        active item.
-      */}
-      <Suspense fallback={<NavList pathname={null} badges={badges} />}>
-        <SidebarNav badges={badges} />
+      <Suspense fallback={<SidebarSections />}>
+        <PrefetchedSidebar />
       </Suspense>
-      <ActiveAgents agents={DEMO_ACTIVE_AGENTS} user={DEMO_USER} />
     </aside>
+  );
+}
+
+async function PrefetchedSidebar() {
+  await io();
+  const data = await loadSidebarForCurrentUser();
+  // Signed out: the page itself redirects to /login.
+  if (!data) return <SidebarSections />;
+
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(sidebarQueryKey, data);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <SidebarContent />
+    </HydrationBoundary>
   );
 }

@@ -28,6 +28,7 @@ import {
   runQuery,
   runQueryKey,
 } from "@/lib/runs/query";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -157,8 +158,12 @@ export function Run({ data }: { data: RunViewData }) {
 
   const onError = (err: Error) =>
     setError(ACTION_ERRORS[err.message] ?? "הפעולה נכשלה. נסה שוב.");
+  // Continuing a waiting run approves its request, so the badge changes too.
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: runQueryKey(run.id) });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: runQueryKey(run.id) }),
+      queryClient.invalidateQueries({ queryKey: sidebarQueryKey }),
+    ]);
 
   const stop = useMutation({
     mutationFn: () => postStopRun(run.id),
