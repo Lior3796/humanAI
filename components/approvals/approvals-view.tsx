@@ -40,12 +40,13 @@ const TITLE = "תור אישורים";
 /** Screen 11: the approvals queue, from design/screens/11-approvals.html. */
 export function ApprovalsView() {
   const deciding = useIsMutating({ mutationKey: decisionMutationKey }) > 0;
-  const { data, isPending, isError, refetch } = useQuery({
+  const { data, isError, refetch } = useQuery({
     ...approvalsQuery,
     enabled: !deciding,
   });
 
-  if (isPending) return <ApprovalsSkeleton />;
+  // A failed background refetch keeps the queue (and a half-typed note).
+  if (data) return <Approvals data={data} />;
   if (isError) {
     return (
       <>
@@ -61,7 +62,7 @@ export function ApprovalsView() {
       </>
     );
   }
-  return <Approvals data={data} />;
+  return <ApprovalsSkeleton />;
 }
 
 /** The top bar and empty items, while the data loads. */

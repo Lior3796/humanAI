@@ -111,13 +111,34 @@ test.describe("approvals badge", () => {
       (sql) => sql`delete from public.approvals where id = ${created[3]!}`,
     );
 
-    await approvals(page).click();
-    await expect(approvals(page)).toHaveText(badge(before + 2));
-    const first = page.getByRole("article", { name: /בדיקת צד 1/ });
-    await first.getByRole("button", { name: "אישור" }).click();
-    await expect(approvals(page)).toHaveText(badge(before + 1));
+    // A full load uses the server's data: no extra request for the queue.
+    let queueRequests = 0;
+    page.on("request", (r) => {
+      if (r.url() === `${baseUrl}/api/approvals`) queueRequests++;
+    });
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/approvals/*", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(`${baseUrl}/approvals`);
 
+    // Approving at once, with a slow answer, keeps the rest on screen.
+    const first = page.getByRole("article", { name: /בדיקת צד 1/ });
     const second = page.getByRole("article", { name: /בדיקת צד 2/ });
+    await first.getByRole("button", { name: "אישור" }).click();
+    await expect(first).toHaveCount(0);
+    await expect(approvals(page)).toHaveText(badge(before + 1));
+    await page.waitForTimeout(1_500);
+    await expect(second).toBeVisible();
+    await expect(pendingTab).toHaveText(`ממתינים · ${before + 1}`);
+    await expect(approvals(page)).toHaveText(badge(before + 1));
+    expect(queueRequests).toBe(0);
+    const saved = page.waitForResponse(/\/api\/approvals\/.+/);
+    release();
+    await saved;
+
     await second.getByRole("button", { name: "דחייה" }).click();
     await expect(approvals(page)).toHaveText(badge(before));
 

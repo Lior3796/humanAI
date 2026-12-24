@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -96,6 +101,7 @@ function renderView(d: ApprovalsData = data) {
       <ApprovalsView />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 /** The queue next to the sidebar, whose own count is out of date (9). */
@@ -136,6 +142,50 @@ describe("the sidebar badge on /approvals", () => {
     expect(client.getQueryData(sidebarQueryKey)).toMatchObject({
       pendingApprovals: 3,
     });
+  });
+
+  it("an approve right after a full load keeps the queue on screen", async () => {
+    // The POST never answers.
+    const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new QueryClient();
+    client.setQueryData(sidebarQueryKey, {
+      userName: "ליאור",
+      pendingApprovals: 2,
+    });
+    // The page's data arrives after the sidebar, as in the streamed page.
+    const server = new QueryClient();
+    server.setQueryData(approvalsQueryKey, data);
+    const state = dehydrate(server);
+    const ui = (page?: React.ReactNode) => (
+      <QueryClientProvider client={client}>
+        <SidebarContent />
+        {page}
+      </QueryClientProvider>
+    );
+    const { rerender } = render(ui());
+    expect(client.getQueryState(approvalsQueryKey)).toBeUndefined();
+    rerender(
+      ui(
+        <HydrationBoundary state={state}>
+          <ApprovalsView />
+        </HydrationBoundary>,
+      ),
+    );
+    expect(counts()[1]).toBe("ממתינים · 2");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      within(screen.getByRole("article", { name: /סוכן תוכן/ })).getByRole(
+        "button",
+        { name: "אישור" },
+      ),
+    );
+    await waitFor(() => expect(counts()).toEqual(both(1)));
+    expect(screen.getByRole("article", { name: /סוכן מחקר/ })).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual([
+      "POST",
+    ]);
   });
 
   it("two overlapping decisions: a failure adds back only its own", async () => {
@@ -298,6 +348,45 @@ describe("ApprovalsView", () => {
       ),
     );
     expect(screen.getByRole("article", { name: /סוכן תוכן/ })).toBeTruthy();
+  });
+
+  it("keeps the queue and the note when a background refetch fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 500 })),
+    );
+    const client = renderView();
+    const note = () =>
+      screen.getByLabelText(
+        "הערה לסוכן (נשלחת עם האישור או הדחייה)",
+      ) as HTMLTextAreaElement;
+    fireEvent.change(note(), { target: { value: "חצי הער" } });
+    await client.refetchQueries({ queryKey: approvalsQueryKey });
+    await waitFor(() =>
+      expect(client.getQueryState(approvalsQueryKey)?.status).toBe("error"),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(note().value).toBe("חצי הער");
+  });
+
+  it("shows the error card when nothing was loaded", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 500 })),
+    );
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <ApprovalsView />
+      </QueryClientProvider>,
+    );
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "לא הצלחנו לטעון את תור האישורים.",
+    );
   });
 
   it("shows decided requests in their tab, without actions", () => {

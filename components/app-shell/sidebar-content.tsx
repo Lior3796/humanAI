@@ -1,15 +1,49 @@
 "use client";
 
-import { useIsMutating, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  notifyManager,
+  useIsMutating,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import type { ApprovalsData } from "@/db/approvals";
 import type { SidebarData } from "@/db/sidebar";
-import { approvalsQuery, decisionMutationKey } from "@/lib/approvals/query";
+import { approvalsQueryKey, decisionMutationKey } from "@/lib/approvals/query";
 import { sidebarQuery, sidebarQueryKey } from "@/lib/sidebar/query";
 import { ActiveAgents } from "./active-agents";
 import { NavList } from "./nav-list";
 import { DEMO_ACTIVE_AGENTS } from "./placeholder-data";
 import { SidebarNav } from "./sidebar-nav";
+
+/**
+ * How many requests the cached approvals queue has pending, if it is loaded.
+ * Reads the cache without `useQuery`, which would create an empty query before
+ * the approvals page delivers its data.
+ */
+function useCachedQueueLength(): number | undefined {
+  const queryClient = useQueryClient();
+  return useSyncExternalStore(
+    useCallback(
+      (onChange) =>
+        queryClient
+          .getQueryCache()
+          .subscribe(notifyManager.batchCalls(onChange)),
+      [queryClient],
+    ),
+    () =>
+      queryClient.getQueryData<ApprovalsData>(approvalsQueryKey)?.pending
+        .length,
+    () => undefined,
+  );
+}
 
 /**
  * The navigation and signed-in user, kept up to date by TanStack Query: it
@@ -21,10 +55,8 @@ export function SidebarContent() {
   const pathname = usePathname();
   const deciding = useIsMutating({ mutationKey: decisionMutationKey }) > 0;
   const { data } = useQuery({ ...sidebarQuery, enabled: !deciding });
-  // Only reads the cache; the approvals screen does the fetching.
-  const { data: queue } = useQuery({ ...approvalsQuery, enabled: false });
-  const onScreen =
-    pathname === "/approvals" ? queue?.pending.length : undefined;
+  const queueLength = useCachedQueueLength();
+  const onScreen = pathname === "/approvals" ? queueLength : undefined;
 
   // Keep the screen's count when leaving it, until the refetch below is back.
   useEffect(() => {
