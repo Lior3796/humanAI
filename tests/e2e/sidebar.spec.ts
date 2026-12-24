@@ -38,8 +38,20 @@ async function withDb<T>(fn: (sql: postgres.Sql) => Promise<T>): Promise<T> {
 }
 
 test.describe("approvals badge", () => {
-  let created: string[] = [];
+  const created: string[] = [];
   let before = 0;
+
+  async function addPending(summary: string) {
+    await withDb(async (sql) => {
+      const [row] = await sql<{ id: string }[]>`
+        insert into public.approvals
+          (workspace_id, task_id, agent_id, kind, status, summary, cost_usd)
+        values (${SOLID}, ${TASK_139}, ${AGENT_139}, 'external_action',
+          'pending', ${summary}, 0)
+        returning id`;
+      created.push(row!.id);
+    });
+  }
 
   test.beforeAll(async () => {
     await withDb(async (sql) => {
@@ -47,15 +59,9 @@ test.describe("approvals badge", () => {
         select count(*)::int as count from public.approvals
         where workspace_id = ${SOLID} and status = 'pending'`;
       before = row!.count;
-      const rows = await sql<{ id: string }[]>`
-        insert into public.approvals
-          (workspace_id, task_id, agent_id, kind, status, summary, cost_usd)
-        select ${SOLID}, ${TASK_139}, ${AGENT_139}, 'external_action',
-          'pending', summary, 0
-        from unnest(array['בדיקת צד 1', 'בדיקת צד 2']) as summary
-        returning id`;
-      created = rows.map((r) => r.id);
     });
+    await addPending("בדיקת צד 1");
+    await addPending("בדיקת צד 2");
   });
 
   test.afterAll(async () => {
@@ -68,6 +74,7 @@ test.describe("approvals badge", () => {
   test("drops after each decision and stays right after a refresh", async ({
     page,
   }, testInfo) => {
+    test.setTimeout(90_000);
     await signInWithMagicLink(page, baseUrl, "lior@example.com");
     await expect(approvals(page)).toHaveText(badge(before + 2));
     await expect(user(page)).toHaveText("ליאור");
@@ -76,7 +83,36 @@ test.describe("approvals badge", () => {
       .locator("aside")
       .screenshot({ path: testInfo.outputPath("sidebar-lior.png") });
 
+    // A request added elsewhere shows with the queue, without a reload.
+    await page.goto(`${baseUrl}/projects`);
+    await expect(approvals(page)).toHaveText(badge(before + 2));
+    await addPending("בדיקת צד 3");
     await approvals(page).click();
+    const pendingTab = page.getByRole("button", { name: /^ממתינים/ });
+    await expect(pendingTab).toHaveText(`ממתינים · ${before + 3}`);
+    await expect(approvals(page)).toHaveText(badge(before + 3));
+
+    // Another user's decision arrives with the next navigation.
+    await withDb(
+      (sql) => sql`
+        update public.approvals set status = 'approved', decided_at = now()
+        where id = ${created[2]!}`,
+    );
+    await page.getByRole("link", { name: "פרויקטים", exact: true }).click();
+    await expect(page).toHaveURL(`${baseUrl}/projects`);
+    await expect(approvals(page)).toHaveText(badge(before + 2));
+
+    // And without any navigation, within about 30 seconds.
+    await addPending("בדיקת צד 4");
+    await expect(approvals(page)).toHaveText(badge(before + 3), {
+      timeout: 35_000,
+    });
+    await withDb(
+      (sql) => sql`delete from public.approvals where id = ${created[3]!}`,
+    );
+
+    await approvals(page).click();
+    await expect(approvals(page)).toHaveText(badge(before + 2));
     const first = page.getByRole("article", { name: /בדיקת צד 1/ });
     await first.getByRole("button", { name: "אישור" }).click();
     await expect(approvals(page)).toHaveText(badge(before + 1));
@@ -91,7 +127,7 @@ test.describe("approvals badge", () => {
         withDb(async (sql) => {
           const rows = await sql<{ status: string }[]>`
             select status from public.approvals
-            where id in ${sql(created)} order by summary`;
+            where id in ${sql(created.slice(0, 2))} order by summary`;
           return rows.map((r) => r.status);
         }),
       )

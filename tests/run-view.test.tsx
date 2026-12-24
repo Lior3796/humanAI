@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RunView } from "@/components/runs/run-view";
 import type { RunViewData } from "@/db/run-view";
 import { runQueryKey } from "@/lib/runs/query";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -105,6 +106,7 @@ function renderView(d: RunViewData = data) {
       <RunView runId={RUN} />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 describe("RunView", () => {
@@ -227,5 +229,22 @@ describe("RunView", () => {
         (screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
       ).toBe(true);
     }
+  });
+
+  it("marks the sidebar out of date when the run asks for approval", async () => {
+    const client = renderView();
+    client.setQueryData(sidebarQueryKey, {
+      userName: "ליאור",
+      pendingApprovals: 0,
+    });
+    const invalidated = () =>
+      client.getQueryState(sidebarQueryKey)?.isInvalidated;
+    expect(invalidated()).toBe(false);
+    client.setQueryData(runQueryKey(RUN), {
+      ...data,
+      run: { ...data.run, status: "awaiting_approval" },
+      pendingApprovalId: "ap-1",
+    });
+    await waitFor(() => expect(invalidated()).toBe(true));
   });
 });

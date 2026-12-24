@@ -50,6 +50,13 @@ export function RunView({ runId }: { runId: string }) {
   });
   useRunRealtime(runId, data?.run.taskId);
 
+  // The run asked for approval, or its request was decided: update the badge.
+  const queryClient = useQueryClient();
+  const pendingApprovalId = data?.pendingApprovalId;
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: sidebarQueryKey });
+  }, [queryClient, pendingApprovalId]);
+
   if (isPending) return <RunSkeleton />;
   if (isError) {
     return (
@@ -158,12 +165,8 @@ export function Run({ data }: { data: RunViewData }) {
 
   const onError = (err: Error) =>
     setError(ACTION_ERRORS[err.message] ?? "הפעולה נכשלה. נסה שוב.");
-  // Continuing a waiting run approves its request, so the badge changes too.
   const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: runQueryKey(run.id) }),
-      queryClient.invalidateQueries({ queryKey: sidebarQueryKey }),
-    ]);
+    queryClient.invalidateQueries({ queryKey: runQueryKey(run.id) });
 
   const stop = useMutation({
     mutationFn: () => postStopRun(run.id),

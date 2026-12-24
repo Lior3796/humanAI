@@ -9,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SidebarContent } from "@/components/app-shell/sidebar-content";
 import { ApprovalsView } from "@/components/approvals/approvals-view";
 import type { ApprovalItemData, ApprovalsData } from "@/db/approvals";
 import { approvalsQueryKey } from "@/lib/approvals/query";
@@ -25,6 +26,9 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/approvals" }));
+vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 
 afterEach(() => {
   cleanup();
@@ -87,17 +91,113 @@ function renderView(d: ApprovalsData = data) {
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   client.setQueryData(approvalsQueryKey, d);
-  client.setQueryData(sidebarQueryKey, {
-    userName: "ליאור",
-    pendingApprovals: d.pending.length,
-  });
   render(
     <QueryClientProvider client={client}>
       <ApprovalsView />
     </QueryClientProvider>,
   );
+}
+
+/** The queue next to the sidebar, whose own count is out of date (9). */
+function renderWithSidebar() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  client.setQueryData(approvalsQueryKey, data);
+  client.setQueryData(sidebarQueryKey, {
+    userName: "ליאור",
+    pendingApprovals: 9,
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <SidebarContent />
+      <ApprovalsView />
+    </QueryClientProvider>,
+  );
   return client;
 }
+/** [the sidebar badge, the "pending" tab]: they must always agree. */
+const counts = () => [
+  screen.getByRole("link", { name: /^אישורים/ }).textContent,
+  screen.getByRole("button", { name: /^ממתינים/ }).textContent,
+];
+const both = (n: number) => [`אישורים${n || ""}`, `ממתינים · ${n}`];
+
+describe("the sidebar badge on /approvals", () => {
+  it("matches the queue, also after the queue refetches", async () => {
+    const client = renderWithSidebar();
+    expect(counts()).toEqual(both(2));
+    client.setQueryData(approvalsQueryKey, {
+      ...data,
+      pending: [...data.pending, pending({ id: "new" })],
+    });
+    await waitFor(() => expect(counts()).toEqual(both(3)));
+    // Kept for the next screen.
+    expect(client.getQueryData(sidebarQueryKey)).toMatchObject({
+      pendingApprovals: 3,
+    });
+  });
+
+  it("two overlapping decisions: a failure adds back only its own", async () => {
+    const posts: Record<string, (r: Response) => void> = {};
+    const gets: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          return new Promise<Response>((r) => (posts[url] = r));
+        }
+        gets.push(url);
+        // The server after both answers: only #147 is still pending.
+        return Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url === "/api/sidebar"
+                ? { userName: "ליאור", pendingApprovals: 1 }
+                : { ...data, pending: [data.pending[0]] },
+            ),
+          ),
+        );
+      }),
+    );
+    const client = renderWithSidebar();
+    const click = (agent: RegExp, name: string) =>
+      fireEvent.click(
+        within(screen.getByRole("article", { name: agent })).getByRole(
+          "button",
+          { name },
+        ),
+      );
+
+    click(/סוכן תוכן/, "דחייה");
+    await waitFor(() => expect(counts()).toEqual(both(1)));
+    click(/סוכן מחקר/, "אישור");
+    await waitFor(() => expect(counts()).toEqual(both(0)));
+
+    posts["/api/approvals/a147"]!(
+      new Response(JSON.stringify({ error: "forbidden" }), { status: 403 }),
+    );
+    await waitFor(() => expect(counts()).toEqual(both(1)));
+    expect(screen.getByRole("article", { name: /סוכן תוכן/ })).toBeTruthy();
+
+    // Nothing refetches the old rows while the other one is being saved.
+    await client.invalidateQueries();
+    expect(gets).toEqual([]);
+    expect(counts()).toEqual(both(1));
+
+    posts["/api/approvals/a142"]!(
+      new Response(
+        JSON.stringify({
+          approval: { ...data.pending[1], status: "approved" },
+        }),
+      ),
+    );
+    await waitFor(() =>
+      expect([...gets].sort()).toEqual(["/api/approvals", "/api/sidebar"]),
+    );
+    expect(counts()).toEqual(both(1));
+  });
+});
 
 describe("ApprovalsView", () => {
   it("lists pending requests with cost, age and actions", () => {
@@ -135,7 +235,7 @@ describe("ApprovalsView", () => {
     let resolve!: (r: Response) => void;
     const fetchMock = vi.fn(() => new Promise<Response>((r) => (resolve = r)));
     vi.stubGlobal("fetch", fetchMock);
-    const client = renderView();
+    renderView();
 
     fireEvent.change(
       screen.getByLabelText("הערה לסוכן (נשלחת עם האישור או הדחייה)"),
@@ -149,11 +249,6 @@ describe("ApprovalsView", () => {
       expect(screen.queryByRole("article", { name: /סוכן מחקר/ })).toBeNull(),
     );
     expect(screen.getByRole("button", { name: "ממתינים · 1" })).toBeTruthy();
-    // The sidebar badge drops at the same time (#47).
-    expect(client.getQueryData(sidebarQueryKey)).toEqual({
-      userName: "ליאור",
-      pendingApprovals: 1,
-    });
     expect(screen.getByRole("button", { name: "אושרו היום · 2" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/approvals/a142",
@@ -194,7 +289,7 @@ describe("ApprovalsView", () => {
           : new Response(JSON.stringify(data)),
       ),
     );
-    const client = renderView();
+    renderView();
     const item = screen.getByRole("article", { name: /סוכן תוכן/ });
     fireEvent.click(within(item).getByRole("button", { name: "דחייה" }));
     await waitFor(() =>
@@ -203,9 +298,6 @@ describe("ApprovalsView", () => {
       ),
     );
     expect(screen.getByRole("article", { name: /סוכן תוכן/ })).toBeTruthy();
-    expect(client.getQueryData(sidebarQueryKey)).toMatchObject({
-      pendingApprovals: 2,
-    });
   });
 
   it("shows decided requests in their tab, without actions", () => {

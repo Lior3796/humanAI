@@ -14,7 +14,16 @@ export const approvalsQuery = queryOptions({
   queryKey: approvalsQueryKey,
   queryFn: fetchApprovals,
   staleTime: 30_000,
+  // Approvals are not in Realtime, so poll (only while the tab is visible).
+  refetchInterval: 30_000,
 });
+
+/**
+ * Marks saving a decision. Queries that show pending approvals pause while one
+ * runs (`enabled`), so a refetch cannot bring back what was just decided; they
+ * catch up once the last one is done.
+ */
+export const decisionMutationKey = ["approvals", "decide"] as const;
 
 /** POST /api/approvals/:id. Throws with the server's error code on failure. */
 export async function postDecision(input: {

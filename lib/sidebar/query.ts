@@ -14,4 +14,6 @@ export const sidebarQuery = queryOptions({
   queryKey: sidebarQueryKey,
   queryFn: fetchSidebar,
   staleTime: 30_000,
+  // Approvals are not in Realtime, so poll (only while the tab is visible).
+  refetchInterval: 30_000,
 });
