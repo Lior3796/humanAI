@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -9,9 +14,11 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SidebarContent } from "@/components/app-shell/sidebar-content";
 import { ApprovalsView } from "@/components/approvals/approvals-view";
 import type { ApprovalItemData, ApprovalsData } from "@/db/approvals";
 import { approvalsQueryKey } from "@/lib/approvals/query";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -24,6 +31,9 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/approvals" }));
+vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 
 afterEach(() => {
   cleanup();
@@ -93,6 +103,151 @@ function renderView(d: ApprovalsData = data) {
   );
   return client;
 }
+
+/** The queue next to the sidebar, whose own count is out of date (9). */
+function renderWithSidebar() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  client.setQueryData(approvalsQueryKey, data);
+  client.setQueryData(sidebarQueryKey, {
+    userName: "ליאור",
+    pendingApprovals: 9,
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <SidebarContent />
+      <ApprovalsView />
+    </QueryClientProvider>,
+  );
+  return client;
+}
+/** [the sidebar badge, the "pending" tab]: they must always agree. */
+const counts = () => [
+  screen.getByRole("link", { name: /^אישורים/ }).textContent,
+  screen.getByRole("button", { name: /^ממתינים/ }).textContent,
+];
+const both = (n: number) => [`אישורים${n || ""}`, `ממתינים · ${n}`];
+
+describe("the sidebar badge on /approvals", () => {
+  it("matches the queue, also after the queue refetches", async () => {
+    const client = renderWithSidebar();
+    expect(counts()).toEqual(both(2));
+    client.setQueryData(approvalsQueryKey, {
+      ...data,
+      pending: [...data.pending, pending({ id: "new" })],
+    });
+    await waitFor(() => expect(counts()).toEqual(both(3)));
+    // Kept for the next screen.
+    expect(client.getQueryData(sidebarQueryKey)).toMatchObject({
+      pendingApprovals: 3,
+    });
+  });
+
+  it("an approve right after a full load keeps the queue on screen", async () => {
+    // The POST never answers.
+    const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new QueryClient();
+    client.setQueryData(sidebarQueryKey, {
+      userName: "ליאור",
+      pendingApprovals: 2,
+    });
+    // The page's data arrives after the sidebar, as in the streamed page.
+    const server = new QueryClient();
+    server.setQueryData(approvalsQueryKey, data);
+    const state = dehydrate(server);
+    const ui = (page?: React.ReactNode) => (
+      <QueryClientProvider client={client}>
+        <SidebarContent />
+        {page}
+      </QueryClientProvider>
+    );
+    const { rerender } = render(ui());
+    expect(client.getQueryState(approvalsQueryKey)).toBeUndefined();
+    rerender(
+      ui(
+        <HydrationBoundary state={state}>
+          <ApprovalsView />
+        </HydrationBoundary>,
+      ),
+    );
+    expect(counts()[1]).toBe("ממתינים · 2");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      within(screen.getByRole("article", { name: /סוכן תוכן/ })).getByRole(
+        "button",
+        { name: "אישור" },
+      ),
+    );
+    await waitFor(() => expect(counts()).toEqual(both(1)));
+    expect(screen.getByRole("article", { name: /סוכן מחקר/ })).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual([
+      "POST",
+    ]);
+  });
+
+  it("two overlapping decisions: a failure adds back only its own", async () => {
+    const posts: Record<string, (r: Response) => void> = {};
+    const gets: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          return new Promise<Response>((r) => (posts[url] = r));
+        }
+        gets.push(url);
+        // The server after both answers: only #147 is still pending.
+        return Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url === "/api/sidebar"
+                ? { userName: "ליאור", pendingApprovals: 1 }
+                : { ...data, pending: [data.pending[0]] },
+            ),
+          ),
+        );
+      }),
+    );
+    const client = renderWithSidebar();
+    const click = (agent: RegExp, name: string) =>
+      fireEvent.click(
+        within(screen.getByRole("article", { name: agent })).getByRole(
+          "button",
+          { name },
+        ),
+      );
+
+    click(/סוכן תוכן/, "דחייה");
+    await waitFor(() => expect(counts()).toEqual(both(1)));
+    click(/סוכן מחקר/, "אישור");
+    await waitFor(() => expect(counts()).toEqual(both(0)));
+
+    posts["/api/approvals/a147"]!(
+      new Response(JSON.stringify({ error: "forbidden" }), { status: 403 }),
+    );
+    await waitFor(() => expect(counts()).toEqual(both(1)));
+    expect(screen.getByRole("article", { name: /סוכן תוכן/ })).toBeTruthy();
+
+    // Nothing refetches the old rows while the other one is being saved.
+    await client.invalidateQueries();
+    expect(gets).toEqual([]);
+    expect(counts()).toEqual(both(1));
+
+    posts["/api/approvals/a142"]!(
+      new Response(
+        JSON.stringify({
+          approval: { ...data.pending[1], status: "approved" },
+        }),
+      ),
+    );
+    await waitFor(() =>
+      expect([...gets].sort()).toEqual(["/api/approvals", "/api/sidebar"]),
+    );
+    expect(counts()).toEqual(both(1));
+  });
+});
 
 describe("ApprovalsView", () => {
   it("lists pending requests with cost, age and actions", () => {
@@ -193,6 +348,45 @@ describe("ApprovalsView", () => {
       ),
     );
     expect(screen.getByRole("article", { name: /סוכן תוכן/ })).toBeTruthy();
+  });
+
+  it("keeps the queue and the note when a background refetch fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 500 })),
+    );
+    const client = renderView();
+    const note = () =>
+      screen.getByLabelText(
+        "הערה לסוכן (נשלחת עם האישור או הדחייה)",
+      ) as HTMLTextAreaElement;
+    fireEvent.change(note(), { target: { value: "חצי הער" } });
+    await client.refetchQueries({ queryKey: approvalsQueryKey });
+    await waitFor(() =>
+      expect(client.getQueryState(approvalsQueryKey)?.status).toBe("error"),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(note().value).toBe("חצי הער");
+  });
+
+  it("shows the error card when nothing was loaded", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 500 })),
+    );
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <ApprovalsView />
+      </QueryClientProvider>,
+    );
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "לא הצלחנו לטעון את תור האישורים.",
+    );
   });
 
   it("shows decided requests in their tab, without actions", () => {

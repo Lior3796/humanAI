@@ -28,6 +28,7 @@ import {
   runQuery,
   runQueryKey,
 } from "@/lib/runs/query";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,13 @@ export function RunView({ runId }: { runId: string }) {
       q.state.data && isLive(q.state.data.run.status) ? 10_000 : false,
   });
   useRunRealtime(runId, data?.run.taskId);
+
+  // The run asked for approval, or its request was decided: update the badge.
+  const queryClient = useQueryClient();
+  const pendingApprovalId = data?.pendingApprovalId;
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: sidebarQueryKey });
+  }, [queryClient, pendingApprovalId]);
 
   if (isPending) return <RunSkeleton />;
   if (isError) {

@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -23,18 +28,25 @@ import {
 import {
   approvalsQuery,
   approvalsQueryKey,
+  decisionMutationKey,
   postDecision,
 } from "@/lib/approvals/query";
 import { formatAgo } from "@/lib/dashboard/format";
+import { sidebarQueryKey } from "@/lib/sidebar/query";
 import { cn } from "@/lib/utils";
 
 const TITLE = "תור אישורים";
 
 /** Screen 11: the approvals queue, from design/screens/11-approvals.html. */
 export function ApprovalsView() {
-  const { data, isPending, isError, refetch } = useQuery(approvalsQuery);
+  const deciding = useIsMutating({ mutationKey: decisionMutationKey }) > 0;
+  const { data, isError, refetch } = useQuery({
+    ...approvalsQuery,
+    enabled: !deciding,
+  });
 
-  if (isPending) return <ApprovalsSkeleton />;
+  // A failed background refetch keeps the queue (and a half-typed note).
+  if (data) return <Approvals data={data} />;
   if (isError) {
     return (
       <>
@@ -50,7 +62,7 @@ export function ApprovalsView() {
       </>
     );
   }
-  return <Approvals data={data} />;
+  return <ApprovalsSkeleton />;
 }
 
 /** The top bar and empty items, while the data loads. */
@@ -97,10 +109,14 @@ export function Approvals({ data }: { data: ApprovalsData }) {
   const [error, setError] = useState<string | null>(null);
 
   const mutation = useMutation({
+    mutationKey: decisionMutationKey,
     mutationFn: postDecision,
     onMutate: async ({ id, decision }) => {
       setError(null);
-      await queryClient.cancelQueries({ queryKey: approvalsQueryKey });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: approvalsQueryKey }),
+        queryClient.cancelQueries({ queryKey: sidebarQueryKey }),
+      ]);
       const previous =
         queryClient.getQueryData<ApprovalsData>(approvalsQueryKey);
       if (previous) {
@@ -121,7 +137,7 @@ export function Approvals({ data }: { data: ApprovalsData }) {
               : previous.rejected,
         });
       }
-      return { previous };
+      return { item: previous?.pending.find((a) => a.id === id) };
     },
     onSuccess: (approval) => {
       queryClient.setQueryData<ApprovalsData>(approvalsQueryKey, (old) =>
@@ -140,13 +156,31 @@ export function Approvals({ data }: { data: ApprovalsData }) {
       setNote("");
     },
     onError: (err, _vars, ctx) => {
-      if (ctx?.previous) {
-        queryClient.setQueryData(approvalsQueryKey, ctx.previous);
+      // Put back only this request: another decision may be on its way.
+      const item = ctx?.item;
+      if (item) {
+        const others = (list: ApprovalItemData[]) =>
+          list.filter((a) => a.id !== item.id);
+        queryClient.setQueryData<ApprovalsData>(
+          approvalsQueryKey,
+          (old) =>
+            old && {
+              ...old,
+              pending: [...others(old.pending), item].sort(
+                (a, b) => b.createdAtMs - a.createdAtMs,
+              ),
+              approvedToday: others(old.approvedToday),
+              rejected: others(old.rejected),
+            },
+        );
       }
       setError(ERRORS[err.message] ?? "לא הצלחנו לשמור את ההחלטה.");
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: approvalsQueryKey }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: approvalsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: sidebarQueryKey }),
+      ]),
   });
 
   function decide(id: string, decision: Decision) {
