@@ -5,14 +5,14 @@
 // sidebar behind the dialog and the dialog is taller than in the design.
 // Lower a limit when a screen gets closer to the design.
 export const MAX_DIFF = {
-  "01-auth": 0.060,
+  "01-auth": 0.06,
   "02-onboarding": 0.036,
-  "03-dashboard": 0.050,
+  "03-dashboard": 0.05,
   "04-projects": 0.038,
   "05-board-kanban": 0.035,
   "06-board-list": 0.043,
-  "07-task-detail": 0.060,
-  "08-create-agent": 0.210,
+  "07-task-detail": 0.06,
+  "08-create-agent": 0.21,
   "09-agent-run": 0.055,
   "10-agent-tree": 0.034,
   "11-approvals": 0.035,
