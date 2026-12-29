@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 
 // End-to-end magic-link login and logout against a local Supabase stack.
-// Not run in CI (no Supabase there). Run it locally with the app and Supabase up:
+// Run it locally with the app and Supabase up:
 //   pnpm dev --port 3105            (with .env.local pointing at local Supabase)
 //   BASE_URL=http://localhost:3105 \
 //   SUPABASE_URL=http://127.0.0.1:54321 \
@@ -70,9 +70,7 @@ test("shows Hebrew errors for a bad email and a bad link", async ({ page }) => {
   await expect(page.getByText(/קישור הכניסה פג תוקף/)).toBeVisible();
 });
 
-test("new user: magic link lands on onboarding, then signs out", async ({
-  page,
-}) => {
+test("new user: magic link lands on onboarding", async ({ page }) => {
   // 1-2. Enter an email, submit, read the link from Mailpit.
   await requestLink(page, email);
   const { id, link } = await waitForMagicLink(email, seen);
@@ -83,24 +81,9 @@ test("new user: magic link lands on onboarding, then signs out", async ({
   await page.goto(link);
   await expect(page).toHaveURL(`${baseUrl}/onboarding`);
 
-  // Signed in: the app routes open.
+  // Signed in without a workspace: the app routes lead back to onboarding.
   await page.goto(`${baseUrl}/projects`);
-  await expect(page).toHaveURL(`${baseUrl}/projects`);
-
-  // 4. Sign out from the sidebar and land on /login.
-  await page.getByRole("button", { name: "יציאה" }).click();
-  await expect(page).toHaveURL(`${baseUrl}/login`);
-
-  // The app routes now redirect to /login.
-  for (const path of ["/", "/projects", "/approvals", "/onboarding"]) {
-    await page.goto(`${baseUrl}${path}`);
-    await expect(page).toHaveURL(`${baseUrl}/login`);
-  }
-
-  // A used link is rejected with a Hebrew message.
-  await page.goto(firstLink);
-  await expect(page).toHaveURL(/\/login\?error=link_invalid/);
-  await expect(page.getByText(/קישור הכניסה פג תוקף/)).toBeVisible();
+  await expect(page).toHaveURL(`${baseUrl}/onboarding`);
 });
 
 test("existing user: with a members row, the link lands on the dashboard", async ({
@@ -133,4 +116,19 @@ test("existing user: with a members row, the link lands on the dashboard", async
   await page.goto(link);
   await expect(page).toHaveURL(`${baseUrl}/`);
   await expect(page.getByRole("button", { name: "יציאה" })).toBeVisible();
+
+  // 4. Sign out from the sidebar and land on /login.
+  await page.getByRole("button", { name: "יציאה" }).click();
+  await expect(page).toHaveURL(`${baseUrl}/login`);
+
+  // The app routes now redirect to /login.
+  for (const path of ["/", "/projects", "/approvals", "/onboarding"]) {
+    await page.goto(`${baseUrl}${path}`);
+    await expect(page).toHaveURL(`${baseUrl}/login`);
+  }
+
+  // A used link is rejected with a Hebrew message.
+  await page.goto(firstLink);
+  await expect(page).toHaveURL(/\/login\?error=link_invalid/);
+  await expect(page.getByText(/קישור הכניסה פג תוקף/)).toBeVisible();
 });

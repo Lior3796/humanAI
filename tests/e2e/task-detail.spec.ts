@@ -6,7 +6,7 @@ import postgres from "postgres";
 // board stays as it is) and deleted afterwards:
 // - every inline field is saved and is still there after a reload;
 // - a comment written in one tab shows in another tab without a reload.
-// Not run in CI (no Supabase there).
+//
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3111 pnpm dev --port 3111
 //   BASE_URL=http://localhost:3111 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

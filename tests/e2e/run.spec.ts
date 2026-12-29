@@ -5,7 +5,7 @@ import { signInWithMagicLink } from "../support/run-sign-in";
 // The live run page end to end (issue #14) against a local Supabase stack:
 // a step written to the database shows within a second without a reload, and
 // "עצירה" stops the run. Works in its own throwaway project, task, agent and
-// run, deleted afterwards. No model is called. Not run in CI.
+// run, deleted afterwards. No model is called.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3114 pnpm dev --port 3114
 //   BASE_URL=http://localhost:3114 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

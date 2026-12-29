@@ -4,7 +4,7 @@ import { signInWithMagicLink } from "../support/run-sign-in";
 
 // The "new task" buttons of the dashboard and the list view (#51), against a
 // local Supabase stack with the seed. The created tasks are deleted afterwards.
-// Not run in CI (no Supabase there).
+//
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3151 pnpm dev --port 3151
 //   BASE_URL=http://localhost:3151 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

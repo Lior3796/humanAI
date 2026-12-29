@@ -4,7 +4,7 @@ import postgres from "postgres";
 // Approvals end to end (issue #16) against a local Supabase stack with the
 // seed: ליאור approves the close request on #147 with a note, and the task,
 // agent and run are updated. The seeded rows are restored afterwards, because
-// other tests count pending approvals. Not run in CI (no Supabase there).
+// other tests count pending approvals.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3116 pnpm dev --port 3116
 //   BASE_URL=http://localhost:3116 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

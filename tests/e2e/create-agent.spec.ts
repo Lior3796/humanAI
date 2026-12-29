@@ -10,7 +10,7 @@ import postgres from "postgres";
 // - "צור והפעל סוכן" saves the agent, assigns it, queues its first run and
 //   opens /runs/<id>.
 // No model is called: the run stays queued unless an Inngest dev server and an
-// OpenRouter key are present. Not run in CI (no Supabase there).
+// OpenRouter key are present.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3112 pnpm dev --port 3112
 //   BASE_URL=http://localhost:3112 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

@@ -6,7 +6,7 @@ import { signInWithMagicLink } from "../support/run-sign-in";
 // approvals badge follows decisions (#47), and the user is the signed-in one,
 // also after a rename (#48). The approvals are the test's own and have no run,
 // so no agent is resumed or stopped; they are deleted, and יוני's name and
-// preferences restored, afterwards. Not run in CI (no Supabase there).
+// preferences restored, afterwards.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3147 pnpm dev --port 3147
 //   BASE_URL=http://localhost:3147 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

@@ -9,7 +9,7 @@ import postgres from "postgres";
 // other screens. Saves screenshots: /profile next to
 // design/screenshots/14-profile.png, and the dark theme on several screens.
 // Restores ליאור's name and preferences afterwards (other tests rely on them).
-// Not run in CI (no Supabase there).
+//
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3119 pnpm dev --port 3119
 //   BASE_URL=http://localhost:3119 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
