@@ -111,6 +111,8 @@ function renderWithSidebar() {
   });
   client.setQueryData(approvalsQueryKey, data);
   client.setQueryData(sidebarQueryKey, {
+    workspaceName: "SOLID",
+    activeAgents: [],
     userName: "ליאור",
     pendingApprovals: 9,
   });
@@ -150,6 +152,8 @@ describe("the sidebar badge on /approvals", () => {
     vi.stubGlobal("fetch", fetchMock);
     const client = new QueryClient();
     client.setQueryData(sidebarQueryKey, {
+      workspaceName: "SOLID",
+      activeAgents: [],
       userName: "ליאור",
       pendingApprovals: 2,
     });

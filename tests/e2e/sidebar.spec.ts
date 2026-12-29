@@ -217,3 +217,50 @@ test.describe("signed-in user", () => {
     }
   });
 });
+
+test("a new workspace shows its own name and no agents (#49, #50)", async ({
+  page,
+}, testInfo) => {
+  const email = `e2e-sidebar-new-${Date.now()}@example.com`;
+  const name = `E2E ${Date.now()}`;
+  const workspace = page.locator("aside").getByText(name, { exact: true });
+  const agents = page
+    .getByRole("list", { name: "סוכנים פעילים עכשיו" })
+    .getByRole("listitem");
+  try {
+    await signInWithMagicLink(page, baseUrl, email, "/onboarding");
+    await page.getByLabel("שם ה-workspace").fill(name);
+    await page.getByLabel("שם ה-workspace").press("Enter");
+    await page.getByRole("button", { name: "דלג" }).click();
+    await expect(page).toHaveURL(`${baseUrl}/`);
+
+    await expect(workspace).toBeVisible();
+    await expect(page.locator("aside")).not.toContainText("SOLID");
+    await expect(agents).toHaveCount(0);
+    await page
+      .locator("aside")
+      .screenshot({ path: testInfo.outputPath("sidebar-new.png") });
+
+    await page.reload();
+    await expect(workspace).toBeVisible();
+    await expect(agents).toHaveCount(0);
+  } finally {
+    await withDb(async (sql) => {
+      await sql`delete from public.workspaces where name = ${name}`;
+      await sql`delete from auth.users where email = ${email}`;
+    });
+  }
+});
+
+test("lists the workspace's running agents", async ({ page }, testInfo) => {
+  await signInWithMagicLink(page, baseUrl, "lior@example.com");
+  await expect(
+    page.locator("aside").getByText("SOLID", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("list", { name: "סוכנים פעילים עכשיו" })
+      .getByRole("listitem"),
+  ).toHaveText([/סוכן מחקר · #142/, /סוכן תוכן · #151/]);
+  await page.screenshot({ path: testInfo.outputPath("dashboard-lior.png") });
+});

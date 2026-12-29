@@ -20,6 +20,20 @@ const USERS = {
 };
 const SOLID = "10000000-0000-4000-8000-000000000001";
 
+// SOLID's running top-level agents in the seed, without their sub-agents.
+const SOLID_RUNNING = [
+  {
+    id: "40000000-0000-4000-8000-000000000142",
+    name: "סוכן מחקר",
+    taskNumber: 142,
+  },
+  {
+    id: "40000000-0000-4000-8000-000000000151",
+    name: "סוכן תוכן",
+    taskNumber: 151,
+  },
+];
+
 const ROLLBACK = Symbol("rollback");
 
 describe.skipIf(!url)("sidebar data", () => {
@@ -60,10 +74,14 @@ describe.skipIf(!url)("sidebar data", () => {
   it("shows each user's own name and their workspace's count", async () => {
     expect(await load(3, USERS.lior)).toEqual({
       userName: "ליאור",
+      workspaceName: "SOLID",
+      activeAgents: SOLID_RUNNING,
       pendingApprovals: 3,
     });
     expect(await load(3, USERS.yoni)).toEqual({
       userName: "יוני",
+      workspaceName: "SOLID",
+      activeAgents: SOLID_RUNNING,
       pendingApprovals: 3,
     });
     expect((await load(3, USERS.omer))?.userName).toBe("עומר");
@@ -72,6 +90,12 @@ describe.skipIf(!url)("sidebar data", () => {
   it("counts only pending requests, down to 0", async () => {
     expect((await load(1, USERS.lior))?.pendingApprovals).toBe(1);
     expect((await load(0, USERS.lior))?.pendingApprovals).toBe(0);
+  });
+
+  it("shows only the user's own workspace and agents (#49, #50)", async () => {
+    const acme = await load(3, USERS.omer);
+    expect(acme?.workspaceName).not.toBe("SOLID");
+    expect(acme?.activeAgents.map((a) => a.name)).toEqual(["Acme agent"]);
   });
 
   it("returns null without a workspace, or for another workspace's user", async () => {

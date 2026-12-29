@@ -8,7 +8,6 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { loadSidebarForCurrentUser } from "@/lib/sidebar/load";
 import { sidebarQueryKey } from "@/lib/sidebar/query";
-import { DEMO_WORKSPACE } from "./placeholder-data";
 import { SidebarContent, SidebarSections } from "./sidebar-content";
 
 /** The black sidebar (`chrome`) from design/components/app-shell-sidebar.png. */
@@ -22,10 +21,6 @@ export function Sidebar() {
           </span>
           <span className="font-sans text-h2 font-extrabold">HumanAI</span>
         </div>
-      </div>
-      <div className="flex items-center gap-2 px-2 text-small text-chrome-muted">
-        Workspace
-        <span className="font-medium text-chrome-ink">{DEMO_WORKSPACE}</span>
       </div>
       <Suspense fallback={<SidebarSections />}>
         <PrefetchedSidebar />
