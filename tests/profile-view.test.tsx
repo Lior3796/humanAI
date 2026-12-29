@@ -38,6 +38,8 @@ function renderView(d: ProfileData = data) {
   });
   client.setQueryData(profileQueryKey, d);
   client.setQueryData(sidebarQueryKey, {
+    workspaceName: "SOLID",
+    activeAgents: [],
     userName: d.user.displayName,
     pendingApprovals: 3,
   });
@@ -108,6 +110,8 @@ describe("ProfileView", () => {
     await waitFor(() => expect(screen.getByText("נשמר")).toBeTruthy());
     // The sidebar shows the new name without a refresh (#48).
     expect(client.getQueryData(sidebarQueryKey)).toEqual({
+      workspaceName: "SOLID",
+      activeAgents: [],
       userName: "ליאור סולומון",
       pendingApprovals: 3,
     });

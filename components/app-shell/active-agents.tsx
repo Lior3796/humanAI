@@ -1,7 +1,7 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
-import type { ActiveAgent } from "./placeholder-data";
+import type { ActiveAgent } from "@/db/sidebar";
 
 /** Bottom of the sidebar: agents running now, then the signed-in user. */
 export function ActiveAgents({

@@ -234,6 +234,8 @@ describe("RunView", () => {
   it("marks the sidebar out of date when the run asks for approval", async () => {
     const client = renderView();
     client.setQueryData(sidebarQueryKey, {
+      workspaceName: "SOLID",
+      activeAgents: [],
       userName: "ליאור",
       pendingApprovals: 0,
     });

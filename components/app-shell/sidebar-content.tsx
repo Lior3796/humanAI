@@ -20,7 +20,6 @@ import { approvalsQueryKey, decisionMutationKey } from "@/lib/approvals/query";
 import { sidebarQuery, sidebarQueryKey } from "@/lib/sidebar/query";
 import { ActiveAgents } from "./active-agents";
 import { NavList } from "./nav-list";
-import { DEMO_ACTIVE_AGENTS } from "./placeholder-data";
 import { SidebarNav } from "./sidebar-nav";
 
 /**
@@ -46,7 +45,7 @@ function useCachedQueueLength(): number | undefined {
 }
 
 /**
- * The navigation and signed-in user, kept up to date by TanStack Query: it
+ * The workspace, navigation, active agents and signed-in user, kept up to date by TanStack Query: it
  * polls, and refetches on every in-app navigation. On /approvals the badge is
  * the length of the queue on screen, so the two always agree.
  */
@@ -83,11 +82,20 @@ export function SidebarContent() {
   );
 }
 
-/** Without `data` (still loading): no approvals badge and no user name. */
+/**
+ * Without `data` (still loading): no workspace name, approvals badge, agents or
+ * user name.
+ */
 export function SidebarSections({ data }: { data?: SidebarData }) {
   const badges = { approvals: data?.pendingApprovals };
   return (
     <>
+      <div className="flex items-center gap-2 px-2 text-small text-chrome-muted">
+        Workspace
+        <span className="min-w-0 truncate font-medium text-chrome-ink">
+          {data?.workspaceName}
+        </span>
+      </div>
       {/*
         usePathname suspends while prerendering routes with unknown dynamic
         params (cacheComponents), so the fallback is the same list with no
@@ -96,7 +104,10 @@ export function SidebarSections({ data }: { data?: SidebarData }) {
       <Suspense fallback={<NavList pathname={null} badges={badges} />}>
         <SidebarNav badges={badges} />
       </Suspense>
-      <ActiveAgents agents={DEMO_ACTIVE_AGENTS} userName={data?.userName} />
+      <ActiveAgents
+        agents={data?.activeAgents ?? []}
+        userName={data?.userName}
+      />
     </>
   );
 }

@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SidebarContent,
@@ -20,7 +27,10 @@ afterEach(() => {
   pathname = "/projects";
 });
 
-function renderSidebar(data: SidebarData) {
+const base = { workspaceName: "SOLID", activeAgents: [] };
+
+function renderSidebar(part: Partial<SidebarData>) {
+  const data = { ...base, userName: "יוני", pendingApprovals: 0, ...part };
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
@@ -52,6 +62,7 @@ describe("sidebar", () => {
   it("follows the cached data and hides the badge at 0", async () => {
     const { client } = renderSidebar({ userName: "יוני", pendingApprovals: 1 });
     client.setQueryData(sidebarQueryKey, {
+      ...base,
       userName: "דנה",
       pendingApprovals: 0,
     });
@@ -64,7 +75,7 @@ describe("sidebar", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        Response.json({ userName: "יוני", pendingApprovals: 2 }),
+        Response.json({ ...base, userName: "יוני", pendingApprovals: 2 }),
       ),
     );
     const { rerender } = renderSidebar({
@@ -82,7 +93,7 @@ describe("sidebar", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        Response.json({ userName: "יוני", pendingApprovals: 2 }),
+        Response.json({ ...base, userName: "יוני", pendingApprovals: 2 }),
       ),
     );
     renderSidebar({ userName: "יוני", pendingApprovals: 1 });
@@ -90,6 +101,29 @@ describe("sidebar", () => {
     expect(approvalsLink().textContent).toBe("אישורים1");
     await act(() => vi.advanceTimersByTimeAsync(1_100));
     expect(approvalsLink().textContent).toBe("אישורים2");
+  });
+
+  const agentItems = () =>
+    within(
+      screen.getByRole("list", { name: "סוכנים פעילים עכשיו" }),
+    ).queryAllByRole("listitem");
+
+  it("shows the workspace's name and its running agents (#49, #50)", () => {
+    renderSidebar({
+      workspaceName: "Acme",
+      activeAgents: [{ id: "a1", name: "Acme agent", taskNumber: 1 }],
+    });
+    expect(screen.getByText("Acme")).toBeTruthy();
+    expect(screen.queryByText("SOLID")).toBeNull();
+    expect(agentItems().map((li) => li.textContent)).toEqual([
+      "AIAcme agent · #1",
+    ]);
+  });
+
+  it("lists no agents for a workspace without any (#50)", () => {
+    renderSidebar({ workspaceName: "חדש" });
+    expect(screen.getByText("חדש")).toBeTruthy();
+    expect(agentItems()).toEqual([]);
   });
 
   it("shows no badge or name while loading, but can sign out", () => {
