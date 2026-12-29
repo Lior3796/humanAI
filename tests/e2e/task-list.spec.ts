@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // List view end to end (issue #10) against a local Supabase stack with the
 // seed: ליאור opens שיווק Q1 as a list and sorts by every column, both ways.
-// Reads only. Not run in CI (no Supabase there).
+// Reads only.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3110 pnpm dev --port 3110
 //   BASE_URL=http://localhost:3110 pnpm exec playwright test tests/e2e/task-list.spec.ts
 const baseUrl = process.env.BASE_URL ?? "http://localhost:3110";

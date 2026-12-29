@@ -9,7 +9,7 @@ import postgres from "postgres";
 // - clicks a node and lands on that agent's run
 // - stops a whole tree. That one uses a throwaway task, agent tree and runs
 //   made here and deleted afterwards, so the seeded #142 tree is never touched.
-// Not run in CI (no Supabase there).
+//
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3115 pnpm dev --port 3115
 //   BASE_URL=http://localhost:3115 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

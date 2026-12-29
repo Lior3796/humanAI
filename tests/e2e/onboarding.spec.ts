@@ -6,7 +6,7 @@ import postgres from "postgres";
 // Onboarding end to end (issue #6) against a local Supabase stack: a new user
 // creates a workspace and invites two people; one invitee follows the email
 // link and joins. Also saves a 1440x900 screenshot of the invite step next to
-// design/screenshots/02-onboarding.png. Not run in CI (no Supabase there).
+// design/screenshots/02-onboarding.png.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3116 pnpm dev --port 3116
 //   BASE_URL=http://localhost:3116 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

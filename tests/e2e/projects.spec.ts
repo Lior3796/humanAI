@@ -4,7 +4,7 @@ import postgres from "postgres";
 // Projects list end to end (issue #8) against a local Supabase stack with the
 // seed: ליאור creates a project, it shows in the grid at once and is still
 // there after a reload. The project is deleted afterwards so the seed stays as
-// it was. Not run in CI (no Supabase there).
+// it was.
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3107 pnpm dev --port 3107
 //   BASE_URL=http://localhost:3107 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

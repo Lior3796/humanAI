@@ -4,8 +4,8 @@ import postgres from "postgres";
 // Workspace settings end to end (issue #18) against a local Supabase stack
 // with the seed: the owner ליאור saves a budget and a role change and invites
 // someone; a member (יוני) sees the screen read-only. Everything is put back
-// afterwards, since other tests read SOLID's budgets and roles. Not run in CI
-// (no Supabase there).
+// afterwards, since other tests read SOLID's budgets and roles.
+//
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3118 pnpm dev --port 3118
 //   BASE_URL=http://localhost:3118 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \

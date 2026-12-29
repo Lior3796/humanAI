@@ -5,7 +5,7 @@ import postgres from "postgres";
 // seed. Works in a throwaway project (created here, deleted afterwards), so
 // the seeded board stays as it is: a mouse drag and a keyboard drag are saved
 // and survive a reload, and a change in one tab shows in another (Realtime).
-// Not run in CI (no Supabase there).
+//
 //   NEXT_PUBLIC_SITE_URL=http://localhost:3109 pnpm dev --port 3109
 //   BASE_URL=http://localhost:3109 \
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
