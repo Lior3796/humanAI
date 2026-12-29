@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { DEMO_PROJECT_ID } from "@/components/app-shell/nav-items";
-import { DEMO_TASK_NUMBER } from "@/components/app-shell/placeholder-data";
 import { PageBody, PageHeader } from "@/components/app-shell/page-header";
+import { NewTaskButton } from "@/components/tasks/new-task-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -70,15 +69,7 @@ function DashboardHeader({
     <PageHeader
       breadcrumb={breadcrumb}
       title={title}
-      actions={
-        <Link
-          href={`/tasks/${DEMO_TASK_NUMBER}`}
-          className={buttonVariants({ variant: "ink" })}
-        >
-          <Plus aria-hidden strokeWidth={1.5} />
-          משימה חדשה
-        </Link>
-      }
+      actions={<NewTaskButton label="משימה חדשה" />}
     />
   );
 }

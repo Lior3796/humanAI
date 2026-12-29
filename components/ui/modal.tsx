@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * header, a body and a footer. Only modals and drawers get a shadow.
  *
  * It covers the whole viewport, sidebar included. Escape calls `onClose`;
- * focus moves into the panel when it opens.
+ * focus moves into the panel when it opens, unless a field in it has autoFocus.
  */
 export function Modal({
   labelledBy,
@@ -34,7 +34,10 @@ export function Modal({
   }, [onClose]);
 
   useEffect(() => {
-    panel.current?.focus();
+    // A field with autoFocus already has it.
+    if (!panel.current?.contains(document.activeElement)) {
+      panel.current?.focus();
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close.current();
     };

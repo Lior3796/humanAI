@@ -160,7 +160,7 @@ describe("DashboardView", () => {
     ).toBeTruthy();
     expect(screen.getByText("SOLID / דשבורד")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "משימה חדשה" }).className,
+      screen.getByRole("button", { name: "משימה חדשה" }).className,
     ).toContain("bg-ink");
   });
 

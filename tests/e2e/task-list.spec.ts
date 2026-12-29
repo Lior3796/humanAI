@@ -80,7 +80,10 @@ test("sorting by every column works", async ({ page }) => {
     "עלות AI": ["#151", "#147"],
   };
   for (const [header, [asc, desc]] of Object.entries(expected)) {
-    const button = page.getByRole("button", { name: header, exact: true });
+    // In the table: the top bar has a "משימה" button too.
+    const button = page
+      .getByRole("table")
+      .getByRole("button", { name: header, exact: true });
     // A header that is already sorted ascending (יעד) flips on the first click.
     const th = button.locator("xpath=..");
     if ((await th.getAttribute("aria-sort")) !== "ascending") {
