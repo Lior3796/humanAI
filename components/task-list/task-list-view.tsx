@@ -1,11 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Kanban, Plus } from "lucide-react";
+import { Kanban } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { DEMO_TASK_NUMBER } from "@/components/app-shell/placeholder-data";
 import { PageBody, PageHeader } from "@/components/app-shell/page-header";
+import { NewTaskButton } from "@/components/tasks/new-task-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -81,13 +81,7 @@ function TaskListHeader({
               <Kanban aria-hidden strokeWidth={1.5} />
               לוח
             </Link>
-            <Link
-              href={`/tasks/${DEMO_TASK_NUMBER}`}
-              className={buttonVariants({ variant: "ink" })}
-            >
-              <Plus aria-hidden strokeWidth={1.5} />
-              משימה
-            </Link>
+            <NewTaskButton label="משימה" projectId={projectId} />
           </>
         )
       }

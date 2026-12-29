@@ -25,7 +25,10 @@ async function send(url: string, body: unknown) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  const json = (await res.json().catch(() => ({}))) as { error?: string };
+  const json = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    number?: number;
+  };
   if (!res.ok) throw new Error(json.error ?? "unknown");
   return json;
 }
